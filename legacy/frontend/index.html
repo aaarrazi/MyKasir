@@ -1,0 +1,1153 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MyKasir</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- CSS Khusus Ramah Awam & Lansia -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="container py-3 py-md-4">
+    <!-- HEADER GLOBAL APLIKASI -->
+    <header class="app-header d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div>
+            <h2 class="fw-bold m-0 d-flex align-items-center gap-2">
+                <span>🛒</span> MyKasir
+            </h2>
+            <p class="m-0 small opacity-75">Aplikasi Kasir Sederhana, Ramah, & Mudah Digunakan</p>
+        </div>
+        <div id="header-store-badge" class="d-none align-items-center gap-2 bg-white text-dark px-3 py-2 rounded-pill shadow-sm">
+            <span class="fw-bold fs-6">🏪 <span id="header-store-name">Nama Toko</span></span>
+            <button class="btn btn-sm btn-outline-primary rounded-pill fw-bold" onclick="navigasi('page-home')">Ganti Toko 🔄</button>
+        </div>
+    </header>
+
+    <!-- ========================================================
+         HALAMAN 1: DAFTAR TOKO (HOME)
+         ======================================================== -->
+    <div id="page-home" class="page active">
+        <div class="card-friendly mb-4 text-center py-4 bg-white">
+            <h3 class="fw-bold text-primary mb-2">👋 Selamat Datang di MyKasir</h3>
+            <p class="text-secondary fs-5 mb-3">Pilih toko Anda di bawah untuk mulai berjualan, atau buat toko baru jika belum ada.</p>
+            <button class="btn btn-success btn-lg px-4 py-3 fw-bold rounded-pill shadow-sm fs-5" onclick="tambahToko()">
+                ➕ Buat Toko Baru
+            </button>
+        </div>
+
+        <h4 class="fw-bold mb-3 text-dark">Daftar Toko yang Tersedia:</h4>
+        <div class="row g-3" id="toko-list"></div>
+    </div>
+
+    <!-- ========================================================
+         HALAMAN 2: DASHBOARD MENU UTAMA TOKO
+         ======================================================== -->
+    <div id="page-dashboard" class="page">
+        <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+            <button class="btn-back" onclick="navigasi('page-home')">
+                ⬅ Ganti Toko
+            </button>
+            <div class="badge bg-primary fs-5 px-3 py-2 rounded-pill shadow-sm" id="nama-toko-aktif">
+                🏪 Toko
+            </div>
+        </div>
+
+        <div class="row g-3 g-md-4">
+            <!-- Menu 1: POS / Kasir -->
+            <div class="col-12 col-md-6">
+                <button class="menu-tile-btn tile-blue" onclick="navigasi('page-pos')">
+                    <span class="tile-icon">🛍️</span>
+                    <span class="tile-title">Buat Pesanan (Kasir)</span>
+                    <span class="tile-desc">Hitung belanjaan pembeli & selesaikan transaksi</span>
+                </button>
+            </div>
+
+            <!-- Menu 2: Kustomisasi Barang -->
+            <div class="col-12 col-md-6">
+                <button class="menu-tile-btn tile-yellow" onclick="navigasi('page-items')">
+                    <span class="tile-icon">📦</span>
+                    <span class="tile-title">Atur Barang & Harga</span>
+                    <span class="tile-desc">Tambah barang baru, ubah harga, atau ganti foto</span>
+                </button>
+            </div>
+
+            <!-- Menu 3: Riwayat Penjualan -->
+            <div class="col-12 col-md-4">
+                <button class="menu-tile-btn tile-teal" onclick="navigasi('page-history')">
+                    <span class="tile-icon">📑</span>
+                    <span class="tile-title">Riwayat Penjualan</span>
+                    <span class="tile-desc">Lihat catatan transaksi & omzet penjualan</span>
+                </button>
+            </div>
+
+            <!-- Menu 4: Pengaturan QRIS -->
+            <div class="col-6 col-md-4">
+                <button class="menu-tile-btn tile-rose" onclick="bukaQrisSettings()">
+                    <span class="tile-icon">⚙️</span>
+                    <span class="tile-title">Pengaturan QRIS</span>
+                    <span class="tile-desc">Atur foto QRIS pembayaran digital</span>
+                </button>
+            </div>
+
+            <!-- Menu 5: Kalkulator -->
+            <div class="col-6 col-md-4">
+                <button class="menu-tile-btn tile-dark" onclick="navigasi('page-calc')">
+                    <span class="tile-icon">🧮</span>
+                    <span class="tile-title">Kalkulator</span>
+                    <span class="tile-desc">Hitung cepat angka besar praktis</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================
+         HALAMAN 3: POS / TAMBAH PESANAN (KASIR)
+         ======================================================== -->
+    <div id="page-pos" class="page">
+        <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+            <button class="btn-back" onclick="navigasi('page-dashboard')">
+                ⬅ Kembali ke Menu
+            </button>
+            <h4 class="fw-bold m-0 text-primary">🛍️ Layanan Kasir & Pembayaran</h4>
+        </div>
+
+        <div class="row g-4">
+            <!-- Kolom Kiri: Menu Barang -->
+            <div class="col-lg-7">
+                <div class="card-friendly mb-4 p-3 p-md-4">
+                    <div class="search-box-wrap">
+                        <span class="search-box-icon">🔍</span>
+                        <input type="text" id="pos-search-input" class="form-control form-control-lg" placeholder="Cari nama barang di sini..." oninput="filterPOSItems()">
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="fw-bold m-0 text-dark">📋 Pilih Barang Belanjaan:</h5>
+                        <small class="text-muted fw-bold" id="pos-items-count">0 barang</small>
+                    </div>
+
+                    <!-- Grid Daftar Barang -->
+                    <div class="row g-3" id="pos-barang-list"></div>
+                </div>
+            </div>
+
+            <!-- Kolom Kanan: Keranjang Belanja -->
+            <div class="col-lg-5">
+                <div class="cart-panel">
+                    <div class="d-flex justify-content-between align-items-center mb-3 border-bottom pb-2">
+                        <h5 class="fw-bold m-0 text-dark">🛒 Keranjang Belanja</h5>
+                        <button class="btn btn-sm btn-outline-danger rounded-pill fw-bold" onclick="kosongkanKeranjang()">Kosongkan</button>
+                    </div>
+
+                    <!-- List Keranjang -->
+                    <div id="cart-list" class="mb-3" style="max-height: 280px; overflow-y: auto;"></div>
+
+                    <!-- Total Banner -->
+                    <div class="total-banner">
+                        <div class="total-label">Total Belanja:</div>
+                        <div class="total-amount">Rp <span id="cart-total">0</span></div>
+                    </div>
+
+                    <!-- Metode Pembayaran -->
+                    <div class="mb-3">
+                        <label class="form-label fw-bold text-dark fs-6 mb-2">Metode Pembayaran:</label>
+                        <div class="d-flex gap-2">
+                            <button type="button" id="tab-bayar-cash" class="btn btn-primary btn-lg flex-grow-1 fw-bold py-2" onclick="pilihMetodeBayar('cash')">
+                                💵 Tunai (Cash)
+                            </button>
+                            <button type="button" id="tab-bayar-qris" class="btn btn-outline-primary btn-lg flex-grow-1 fw-bold py-2" onclick="pilihMetodeBayar('qris')">
+                                📱 QRIS (Scan)
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Area Pembayaran Tunai -->
+                    <div id="area-cash">
+                        <label class="form-label fw-bold text-dark fs-6 mb-1">Pilih Cepat Uang Pembeli:</label>
+                        <div class="quick-cash-grid">
+                            <button type="button" class="quick-cash-btn exact-cash" onclick="setUangCepat('pas')">✨ UANG PAS</button>
+                            <button type="button" class="quick-cash-btn" onclick="setUangCepat(10000)">Rp 10.000</button>
+                            <button type="button" class="quick-cash-btn" onclick="setUangCepat(20000)">Rp 20.000</button>
+                            <button type="button" class="quick-cash-btn" onclick="setUangCepat(50000)">Rp 50.000</button>
+                            <button type="button" class="quick-cash-btn" onclick="setUangCepat(100000)">Rp 100.000</button>
+                            <button type="button" class="quick-cash-btn" onclick="setUangCepat(200000)">Rp 200.000</button>
+                            <button type="button" class="quick-cash-btn" onclick="setUangCepat(500000)">Rp 500.000</button>
+                        </div>
+
+                        <label class="form-label fw-bold text-dark fs-6 mb-1">Atau Ketik Uang Diterima (Rp):</label>
+                        <input type="number" id="uang-bayar" class="form-control form-control-lg mb-2" placeholder="Contoh: 50000" oninput="hitungKembalian()">
+
+                        <div id="change-box" class="change-banner">
+                            <div class="change-label">Kembalian ke Pembeli:</div>
+                            <div class="change-amount">Rp <span id="uang-kembali">0</span></div>
+                        </div>
+                    </div>
+
+                    <!-- Area Pembayaran QRIS -->
+                    <div id="area-qris" style="display:none;" class="text-center p-3 border rounded-3 bg-light my-3">
+                        <p class="fw-bold mb-2 text-primary fs-5">Minta Pembeli Scan Kode QR di Bawah:</p>
+                        <img id="qris-image-display" src="" alt="QRIS Toko" class="img-fluid border rounded-3 p-2 bg-white shadow-sm mb-3" style="max-height: 200px; display: none;">
+                        <p id="qris-not-found" class="text-danger fw-bold fs-6" style="display: none;">⚠️ Toko ini belum mengatur gambar QRIS.<br><small class="text-muted">Silakan atur di menu Pengaturan QRIS.</small></p>
+                    </div>
+
+                    <!-- Tombol Selesaikan Transaksi -->
+                    <button id="btn-selesai-transaksi" class="btn btn-success btn-lg w-100 fw-bold py-3 mt-3 shadow fs-5" onclick="prosesSelesaiTransaksi()">
+                        ✅ SELESAIKAN & BERIKAN KEMBALIAN
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================
+         HALAMAN 4: KUSTOMISASI BARANG
+         ======================================================== -->
+    <div id="page-items" class="page">
+        <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+            <button class="btn-back" onclick="navigasi('page-dashboard')">
+                ⬅ Kembali ke Menu
+            </button>
+            <h4 class="fw-bold m-0 text-primary">📦 Atur Daftar Barang Toko</h4>
+        </div>
+
+        <!-- Form Tambah / Edit Barang -->
+        <form id="form-barang" class="card-friendly mb-4">
+            <div class="d-flex justify-content-between align-items-center mb-3 border-bottom pb-2">
+                <h5 class="fw-bold m-0 text-primary fs-5" id="form-barang-title">➕ Tambah Barang Baru</h5>
+                <button type="button" id="btn-batal-edit" class="btn btn-outline-secondary rounded-pill px-3 fw-bold" style="display: none;" onclick="batalEditBarang()">✕ Batal Ubah</button>
+            </div>
+            
+            <div class="row g-3 align-items-end">
+                <div class="col-md-3">
+                    <label class="form-label fw-bold text-dark mb-1">Nama Barang <span class="text-danger">*</span></label>
+                    <input type="text" id="b-nama" class="form-control form-control-lg" placeholder="Contoh: Beras Ramos 5kg" required>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label fw-bold text-dark mb-1">Harga Jual (Rp) <span class="text-danger">*</span></label>
+                    <input type="number" id="b-harga" class="form-control form-control-lg" placeholder="Contoh: 15000" required>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label fw-bold text-dark mb-1">Foto / Gambar Barang</label>
+                    <input type="file" id="b-gambar-file" class="form-control form-control-lg" accept="image/*">
+                    <input type="hidden" id="b-gambar">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label fw-bold text-dark mb-1">Satuan Barang</label>
+                    <select id="b-satuan" class="form-select form-select-lg">
+                        <option value="pcs">Pcs / Bungkus / Buah</option>
+                        <option value="kg">Kilogram (Kg)</option>
+                        <option value="liter">Liter (L)</option>
+                        <option value="porsi">Porsi</option>
+                        <option value="ikat">Ikat</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" id="btn-submit-barang" class="btn btn-success btn-lg w-100 fw-bold py-3 fs-5 shadow-sm">
+                        💾 Simpan
+                    </button>
+                </div>
+            </div>
+
+            <!-- Preview Foto -->
+            <div class="mt-3 d-flex align-items-center gap-3 bg-light p-2 rounded-3">
+                <div class="barang-preview-box" style="width: 70px; height: 70px;">
+                    <img id="b-gambar-preview" src="https://via.placeholder.com/120?text=Preview" alt="Preview Foto Barang">
+                </div>
+                <small class="text-muted">Foto barang otomatis dikompres agar hemat memori & cepat dimuat.</small>
+            </div>
+        </form>
+
+        <!-- Daftar Barang -->
+        <div class="card-friendly">
+            <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                <h5 class="fw-bold m-0 text-dark">📋 Daftar Barang di Toko Anda</h5>
+                <div style="min-width: 250px;">
+                    <input type="text" id="items-search-input" class="form-control" placeholder="🔍 Cari barang..." oninput="filterCustomItems()">
+                </div>
+            </div>
+            <div class="row g-3" id="daftar-barang"></div>
+        </div>
+    </div>
+
+    <!-- ========================================================
+         HALAMAN 5: RIWAYAT PENJUALAN
+         ======================================================== -->
+    <div id="page-history" class="page">
+        <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+            <button class="btn-back" onclick="navigasi('page-dashboard')">
+                ⬅ Kembali ke Menu
+            </button>
+            <h4 class="fw-bold m-0 text-primary">📑 Riwayat Penjualan & Transaksi</h4>
+        </div>
+
+        <!-- Ringkasan Omzet Hari Ini -->
+        <div class="row g-3 mb-4">
+            <div class="col-md-6">
+                <div class="card-friendly bg-primary text-white p-3">
+                    <div class="fs-6 opacity-75">Total Pendapatan Terjual:</div>
+                    <div class="fs-2 fw-bold" id="history-total-omzet">Rp 0</div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card-friendly bg-success text-white p-3">
+                    <div class="fs-6 opacity-75">Total Jumlah Transaksi:</div>
+                    <div class="fs-2 fw-bold" id="history-total-count">0 Transaksi</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card-friendly">
+            <h5 class="fw-bold mb-3 text-dark">Daftar Transaksi Selesai:</h5>
+            <div class="list-group gap-2" id="history-list"></div>
+        </div>
+    </div>
+
+    <!-- ========================================================
+         HALAMAN 6: PENGATURAN QRIS
+         ======================================================== -->
+    <div id="page-qris" class="page">
+        <button class="btn-back mb-3" onclick="navigasi('page-dashboard')">
+            ⬅ Kembali ke Menu
+        </button>
+        <div class="card-friendly max-w-600 mx-auto">
+            <h4 class="fw-bold mb-3 text-danger">⚙️ Pengaturan QRIS Toko</h4>
+            <p class="text-muted">Masukkan link (URL) atau pilih foto kode QRIS toko Anda agar pembeli bisa membayar secara non-tunai.</p>
+            
+            <div class="mb-3">
+                <label class="form-label fw-bold">Pilih Foto QRIS dari HP / Komputer:</label>
+                <input type="file" id="qris-file-input" class="form-control form-control-lg mb-2" accept="image/*">
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label fw-bold">Atau Masukkan URL Gambar QRIS:</label>
+                <input type="url" id="input-qris" class="form-control form-control-lg" placeholder="https://contoh.com/qris-saya.jpg">
+            </div>
+
+            <div class="text-center p-3 border rounded-3 bg-light mb-3">
+                <div class="fw-bold small mb-2 text-muted">Preview Gambar QRIS Saat Ini:</div>
+                <img id="qris-settings-preview" src="https://via.placeholder.com/200?text=Belum+Ada+QRIS" alt="Preview QRIS" class="img-fluid border rounded-3 p-2 bg-white" style="max-height: 200px;">
+            </div>
+
+            <div class="d-flex gap-2">
+                <button class="btn btn-success btn-lg flex-grow-1 fw-bold" onclick="simpanQris()">💾 Simpan QRIS</button>
+                <button class="btn btn-outline-danger btn-lg" onclick="hapusQris()">🗑️ Hapus QRIS</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================
+         HALAMAN 7: KALKULATOR BANTU
+         ======================================================== -->
+    <div id="page-calc" class="page">
+        <button class="btn-back mb-3" onclick="navigasi('page-dashboard')">
+            ⬅ Kembali ke Menu
+        </button>
+        <div class="row justify-content-center">
+            <div class="col-md-5">
+                <div class="card-friendly">
+                    <h5 class="fw-bold mb-3 text-center text-dark">🧮 Kalkulator Angka Besar</h5>
+                    <input type="text" id="calc-display" class="form-control mb-3 text-end fs-1 fw-bold bg-light p-3 rounded-3" disabled placeholder="0">
+                    <div class="row g-2">
+                        <div class="col-9"><button class="btn btn-danger calc-btn-huge" onclick="calcClear()">C (Hapus)</button></div>
+                        <div class="col-3"><button class="btn btn-warning calc-btn-huge fw-bold" onclick="calcInput('/')">÷</button></div>
+                        
+                        <div class="col-3"><button class="btn btn-light border calc-btn-huge" onclick="calcInput('7')">7</button></div>
+                        <div class="col-3"><button class="btn btn-light border calc-btn-huge" onclick="calcInput('8')">8</button></div>
+                        <div class="col-3"><button class="btn btn-light border calc-btn-huge" onclick="calcInput('9')">9</button></div>
+                        <div class="col-3"><button class="btn btn-warning calc-btn-huge fw-bold" onclick="calcInput('*')">×</button></div>
+                        
+                        <div class="col-3"><button class="btn btn-light border calc-btn-huge" onclick="calcInput('4')">4</button></div>
+                        <div class="col-3"><button class="btn btn-light border calc-btn-huge" onclick="calcInput('5')">5</button></div>
+                        <div class="col-3"><button class="btn btn-light border calc-btn-huge" onclick="calcInput('6')">6</button></div>
+                        <div class="col-3"><button class="btn btn-warning calc-btn-huge fw-bold" onclick="calcInput('-')">-</button></div>
+                        
+                        <div class="col-3"><button class="btn btn-light border calc-btn-huge" onclick="calcInput('1')">1</button></div>
+                        <div class="col-3"><button class="btn btn-light border calc-btn-huge" onclick="calcInput('2')">2</button></div>
+                        <div class="col-3"><button class="btn btn-light border calc-btn-huge" onclick="calcInput('3')">3</button></div>
+                        <div class="col-3"><button class="btn btn-warning calc-btn-huge fw-bold" onclick="calcInput('+')">+</button></div>
+                        
+                        <div class="col-6"><button class="btn btn-light border calc-btn-huge" onclick="calcInput('0')">0</button></div>
+                        <div class="col-3"><button class="btn btn-light border calc-btn-huge" onclick="calcInput('00')">00</button></div>
+                        <div class="col-3"><button class="btn btn-success calc-btn-huge fw-bold" onclick="calcResult()">=</button></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ========================================================
+     MODAL STRUK PEMBAYARAN SELESAI
+     ======================================================== -->
+<div class="modal fade" id="modal-receipt" tabindex="-1" aria-labelledby="receiptModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4 border-0 shadow-lg">
+            <div class="modal-header bg-success text-white">
+                <h5 class="modal-title fw-bold" id="receiptModalLabel">🎉 Transaksi Berhasil!</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4">
+                <div class="receipt-paper">
+                    <div class="text-center mb-3 border-bottom pb-2">
+                        <h4 class="fw-bold m-0 text-dark" id="rec-shop-name">TOKO SAYA</h4>
+                        <small class="text-muted" id="rec-date">01/09/2026, 12:00</small><br>
+                        <small class="text-muted">No: #<span id="rec-id">1001</span></small>
+                    </div>
+
+                    <div id="rec-items-list" class="mb-3"></div>
+
+                    <div class="border-top pt-2">
+                        <div class="d-flex justify-content-between fs-5 fw-bold mb-1">
+                            <span>TOTAL:</span>
+                            <span class="text-success">Rp <span id="rec-total">0</span></span>
+                        </div>
+                        <div class="d-flex justify-content-between text-muted mb-1">
+                            <span>Metode:</span>
+                            <span id="rec-method" class="fw-bold">TUNAI</span>
+                        </div>
+                        <div class="d-flex justify-content-between text-muted mb-1" id="rec-cash-row">
+                            <span>Uang Diterima:</span>
+                            <span>Rp <span id="rec-paid">0</span></span>
+                        </div>
+                        <div class="d-flex justify-content-between fs-5 fw-bold text-primary mt-2 border-top pt-1" id="rec-change-row">
+                            <span>KEMBALIAN:</span>
+                            <span>Rp <span id="rec-change">0</span></span>
+                        </div>
+                    </div>
+
+                    <div class="text-center mt-3 pt-2 border-top text-muted small">
+                        Terima Kasih Telah Berbelanja! 🙏
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer d-flex gap-2">
+                <button type="button" class="btn btn-outline-secondary btn-lg flex-grow-1 fw-bold" onclick="window.print()">🖨️ Cetak Struk</button>
+                <button type="button" class="btn btn-success btn-lg flex-grow-1 fw-bold" data-bs-dismiss="modal" onclick="navigasi('page-pos')">➕ Transaksi Baru</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Bootstrap 5 JS Bundle -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+    // --- KONFIGURASI API BACKEND ---
+    const API_URL = 'http://localhost:3000/api';
+    
+    // State Aplikasi
+    let currentShopId = null;
+    let currentShopName = '';
+    let cart = [];
+    let itemsState = [];
+    let currentPaymentMethod = 'cash';
+    let editItemId = null;
+    let receiptModalInstance = null;
+
+    document.addEventListener('DOMContentLoaded', () => {
+        const modalEl = document.getElementById('modal-receipt');
+        if (modalEl && typeof bootstrap !== 'undefined') {
+            receiptModalInstance = new bootstrap.Modal(modalEl);
+        }
+        renderShops();
+    });
+
+    // --- NAVIGASI ANTAR HALAMAN ---
+    function navigasi(pageId) {
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        const targetPage = document.getElementById(pageId);
+        if (targetPage) {
+            targetPage.classList.add('active');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        const badge = document.getElementById('header-store-badge');
+        if (pageId === 'page-home') {
+            badge.classList.remove('d-flex');
+            badge.classList.add('d-none');
+            renderShops();
+        } else {
+            badge.classList.remove('d-none');
+            badge.classList.add('d-flex');
+        }
+
+        if (pageId !== 'page-items' && typeof batalEditBarang === 'function') {
+            batalEditBarang();
+        }
+
+        if (pageId === 'page-pos') renderPOS();
+        if (pageId === 'page-items') renderBarang();
+        if (pageId === 'page-history') renderRiwayat();
+    }
+
+    // --- FITUR: TOKO ---
+    async function renderShops() {
+        try {
+            const response = await fetch(`${API_URL}/shops`);
+            const shops = await response.json();
+            
+            const list = document.getElementById('toko-list');
+            list.innerHTML = '';
+            if (shops.length === 0) {
+                list.innerHTML = `
+                    <div class="col-12 text-center py-5">
+                        <div class="fs-1 mb-2">🏪</div>
+                        <h4 class="fw-bold text-muted">Belum ada toko yang didaftarkan.</h4>
+                        <p class="text-secondary">Tekan tombol hijau di atas untuk membuat toko pertama Anda.</p>
+                    </div>`;
+                return;
+            }
+
+            shops.forEach(toko => {
+                list.innerHTML += `
+                    <div class="col-md-6 col-12">
+                        <div class="card-friendly d-flex justify-content-between align-items-center p-3 p-md-4">
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="bg-primary text-white rounded-circle p-3 fs-3 d-flex align-items-center justify-content-center" style="width: 60px; height: 60px;">
+                                    🏪
+                                </div>
+                                <div>
+                                    <h4 class="fw-bold m-0 text-dark">${toko.name}</h4>
+                                    <small class="text-muted">ID Toko: #${toko.id}</small>
+                                </div>
+                            </div>
+                            <button class="btn btn-primary btn-lg fw-bold px-4 py-3 rounded-pill shadow-sm" onclick="bukaToko(${toko.id}, '${toko.name}')">
+                                👉 Buka Toko
+                            </button>
+                        </div>
+                    </div>`;
+            });
+        } catch (err) {
+            console.error(err);
+        }
+    }
+
+    async function tambahToko() {
+        const nama = prompt("Masukkan Nama Toko Baru Anda:\n(Contoh: Toko Berkah / Warung Bu Siti)");
+        if (nama && nama.trim()) {
+            await fetch(`${API_URL}/shops`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name: nama.trim() })
+            });
+            renderShops();
+        }
+    }
+
+    function bukaToko(id, name) {
+        currentShopId = id;
+        currentShopName = name;
+        document.getElementById('nama-toko-aktif').innerText = "🏪 " + name;
+        document.getElementById('header-store-name').innerText = name;
+        navigasi('page-dashboard');
+    }
+
+    // --- FITUR: KUSTOMISASI BARANG ---
+    const gambarFileInput = document.getElementById('b-gambar-file');
+    const gambarUrlInput = document.getElementById('b-gambar');
+    const gambarPreview = document.getElementById('b-gambar-preview');
+
+    function prosesDanKompresGambar(file, maxWidth = 600, maxHeight = 600, quality = 0.8) {
+        return new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    let width = img.width;
+                    let height = img.height;
+
+                    if (width > maxWidth || height > maxHeight) {
+                        if (width > height) {
+                            height = Math.round((height * maxWidth) / width);
+                            width = maxWidth;
+                        } else {
+                            width = Math.round((width * maxHeight) / height);
+                            height = maxHeight;
+                        }
+                    }
+
+                    const canvas = document.createElement('canvas');
+                    canvas.width = width;
+                    canvas.height = height;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, width, height);
+
+                    const mimeType = file.type === 'image/png' ? 'image/png' : 'image/jpeg';
+                    resolve(canvas.toDataURL(mimeType, quality));
+                };
+                img.onerror = () => resolve(e.target.result);
+                img.src = e.target.result;
+            };
+            reader.onerror = (err) => reject(err);
+            reader.readAsDataURL(file);
+        });
+    }
+
+    gambarFileInput.addEventListener('change', async function() {
+        const file = this.files[0];
+        if (!file) {
+            if (!editItemId) {
+                gambarPreview.src = 'https://via.placeholder.com/120?text=Preview';
+                gambarUrlInput.value = '';
+            }
+            return;
+        }
+
+        if (!file.type.startsWith('image/')) {
+            alert('Format file harus berupa gambar/foto.');
+            this.value = '';
+            return;
+        }
+
+        try {
+            const dataUrl = await prosesDanKompresGambar(file);
+            gambarPreview.src = dataUrl;
+            gambarUrlInput.value = dataUrl;
+        } catch (error) {
+            console.error('Gagal memproses gambar:', error);
+            alert('Gagal memproses gambar.');
+        }
+    });
+
+    function mulaiEditBarang(id) {
+        const item = itemsState.find(i => i.id === id);
+        if (!item) return;
+
+        editItemId = item.id;
+        document.getElementById('b-nama').value = item.nama;
+        document.getElementById('b-harga').value = item.harga;
+        document.getElementById('b-satuan').value = item.satuan || 'pcs';
+        
+        gambarUrlInput.value = item.gambar || '';
+        gambarPreview.src = item.gambar || 'https://via.placeholder.com/120?text=Preview';
+        gambarFileInput.value = '';
+
+        document.getElementById('form-barang-title').innerText = `✏️ Edit Barang: ${item.nama}`;
+        const btnSubmit = document.getElementById('btn-submit-barang');
+        btnSubmit.innerText = '💾 Update Barang';
+        btnSubmit.className = 'btn btn-warning btn-lg w-100 fw-bold py-3 fs-5 text-dark shadow-sm';
+        document.getElementById('btn-batal-edit').style.display = 'inline-block';
+
+        document.getElementById('form-barang').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function batalEditBarang() {
+        editItemId = null;
+        document.getElementById('form-barang').reset();
+        gambarFileInput.value = '';
+        gambarUrlInput.value = '';
+        gambarPreview.src = 'https://via.placeholder.com/120?text=Preview';
+
+        document.getElementById('form-barang-title').innerText = '➕ Tambah Barang Baru';
+        const btnSubmit = document.getElementById('btn-submit-barang');
+        btnSubmit.innerText = '💾 Simpan';
+        btnSubmit.className = 'btn btn-success btn-lg w-100 fw-bold py-3 fs-5 shadow-sm';
+        document.getElementById('btn-batal-edit').style.display = 'none';
+    }
+
+    document.getElementById('form-barang').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        if (!currentShopId) {
+            alert('Silakan pilih toko terlebih dahulu.');
+            navigasi('page-home');
+            return;
+        }
+
+        const nama = document.getElementById('b-nama').value.trim();
+        const harga = document.getElementById('b-harga').value;
+        let gambar = gambarUrlInput.value || "https://via.placeholder.com/150?text=No+Image";
+        const satuan = document.getElementById('b-satuan').value;
+        
+        try {
+            if (editItemId) {
+                const res = await fetch(`${API_URL}/items/${editItemId}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ shopId: currentShopId, nama, harga: parseInt(harga), gambar, satuan })
+                });
+                if (!res.ok) throw new Error('Gagal memperbarui barang di database');
+            } else {
+                const res = await fetch(`${API_URL}/items`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ shopId: currentShopId, nama, harga: parseInt(harga), gambar, satuan })
+                });
+                if (!res.ok) throw new Error('Gagal menyimpan barang ke database');
+            }
+
+            batalEditBarang();
+            renderBarang();
+        } catch (err) {
+            console.error(err);
+            alert(err.message || 'Terjadi kesalahan saat memproses barang.');
+        }
+    });
+
+    async function renderBarang() {
+        if (!currentShopId) return;
+        const response = await fetch(`${API_URL}/items/${currentShopId}`);
+        itemsState = await response.json();
+        filterCustomItems();
+    }
+
+    function filterCustomItems() {
+        const query = (document.getElementById('items-search-input')?.value || '').toLowerCase();
+        const filtered = itemsState.filter(i => i.nama.toLowerCase().includes(query));
+        const list = document.getElementById('daftar-barang');
+        list.innerHTML = '';
+        
+        if (filtered.length === 0) {
+            list.innerHTML = '<div class="col-12 text-center text-muted py-5"><p class="fs-5 m-0">Tidak ada barang yang cocok. Silakan tambahkan barang di atas.</p></div>';
+            return;
+        }
+
+        filtered.forEach(item => {
+            const itemImage = item.gambar || 'https://via.placeholder.com/150?text=No+Image';
+            list.innerHTML += `
+                <div class="col-lg-3 col-md-4 col-6">
+                    <div class="item-card">
+                        <div class="item-card-img-wrap">
+                            <img src="${itemImage}" onerror="this.onerror=null;this.src='https://via.placeholder.com/150?text=No+Image';" alt="${item.nama}">
+                        </div>
+                        <div class="item-card-body">
+                            <div>
+                                <div class="item-title">${item.nama}</div>
+                                <div class="item-price">Rp ${item.harga.toLocaleString('id-ID')} <small class="text-muted fs-6 fw-normal">/ ${item.satuan}</small></div>
+                            </div>
+                            <div class="d-flex gap-2 mt-3">
+                                <button class="btn btn-warning flex-grow-1 fw-bold text-dark" onclick="mulaiEditBarang(${item.id})">✏️ Ubah</button>
+                                <button class="btn btn-outline-danger flex-grow-1 fw-bold" onclick="hapusBarang(${item.id})">🗑️ Hapus</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>`;
+        });
+    }
+
+    async function hapusBarang(id) {
+        if(confirm("Apakah Anda yakin ingin menghapus barang ini dari toko?")) {
+            if (editItemId === id) batalEditBarang();
+            await fetch(`${API_URL}/items/${id}`, { method: 'DELETE' });
+            renderBarang();
+        }
+    }
+
+    // --- FITUR: PESANAN & KASIR (POS) ---
+    async function renderPOS() {
+        if (!currentShopId) return;
+        const response = await fetch(`${API_URL}/items/${currentShopId}`);
+        itemsState = await response.json();
+        document.getElementById('pos-search-input').value = '';
+        filterPOSItems();
+        updateCartUI();
+    }
+
+    function filterPOSItems() {
+        const query = (document.getElementById('pos-search-input')?.value || '').toLowerCase();
+        const filtered = itemsState.filter(i => i.nama.toLowerCase().includes(query));
+        
+        const countEl = document.getElementById('pos-items-count');
+        if (countEl) countEl.innerText = `${filtered.length} barang`;
+
+        const list = document.getElementById('pos-barang-list');
+        list.innerHTML = '';
+
+        if (filtered.length === 0) {
+            list.innerHTML = `
+                <div class="col-12 text-center text-muted py-5">
+                    <div class="fs-1 mb-2">🔍</div>
+                    <p class="fs-5 m-0">Barang "${query}" tidak ditemukan.</p>
+                </div>`;
+            return;
+        }
+
+        filtered.forEach(item => {
+            const itemImage = item.gambar || 'https://via.placeholder.com/150?text=No+Image';
+            list.innerHTML += `
+                <div class="col-sm-6 col-12">
+                    <div class="item-card" onclick="tambahKeKeranjang(${item.id}, '${item.nama}', ${item.harga}, '${item.satuan}')">
+                        <div class="item-card-img-wrap">
+                            <img src="${itemImage}" onerror="this.onerror=null;this.src='https://via.placeholder.com/150?text=No+Image';" alt="${item.nama}">
+                        </div>
+                        <div class="item-card-body">
+                            <div>
+                                <div class="item-title">${item.nama}</div>
+                                <div class="item-price">Rp ${item.harga.toLocaleString('id-ID')} <small class="text-muted fs-6 fw-normal">/ ${item.satuan}</small></div>
+                            </div>
+                            <button class="btn-add-pos">
+                                ➕ Masukkan ke Belanja
+                            </button>
+                        </div>
+                    </div>
+                </div>`;
+        });
+    }
+
+    function tambahKeKeranjang(id, nama, harga, satuan) {
+        let qty = 1;
+        if (satuan === 'kg') {
+            let input = prompt(`Masukkan berat / jumlah (Kg) untuk ${nama}:`, "1");
+            if (input === null) return;
+            qty = parseFloat(input);
+            if (isNaN(qty) || qty <= 0) return alert("Jumlah berat harus angka di atas 0.");
+        }
+
+        const exist = cart.find(c => c.id === id);
+        if (exist && satuan !== 'kg') {
+            exist.qty += 1;
+        } else if (exist && satuan === 'kg') {
+            exist.qty = Math.round((exist.qty + qty) * 100) / 100;
+        } else {
+            cart.push({ id, nama, harga, qty, satuan });
+        }
+        updateCartUI();
+    }
+
+    function ubahJumlahKeranjang(index, delta) {
+        if (!cart[index]) return;
+        if (cart[index].satuan === 'kg') {
+            let newQty = Math.round((cart[index].qty + (delta * 0.5)) * 100) / 100;
+            if (newQty <= 0) {
+                cart.splice(index, 1);
+            } else {
+                cart[index].qty = newQty;
+            }
+        } else {
+            cart[index].qty += delta;
+            if (cart[index].qty <= 0) {
+                cart.splice(index, 1);
+            }
+        }
+        updateCartUI();
+    }
+
+    function hapusDariKeranjang(index) {
+        cart.splice(index, 1);
+        updateCartUI();
+    }
+
+    function kosongkanKeranjang() {
+        if (cart.length > 0 && confirm("Kosongkan semua barang dari keranjang?")) {
+            cart = [];
+            updateCartUI();
+        }
+    }
+
+    function updateCartUI() {
+        const list = document.getElementById('cart-list');
+        list.innerHTML = '';
+        let total = 0;
+
+        if (cart.length === 0) {
+            list.innerHTML = `
+                <div class="text-center text-muted py-4">
+                    <div class="fs-1 mb-1">🛒</div>
+                    <p class="m-0 fw-bold">Keranjang masih kosong.</p>
+                    <small>Klik barang di sebelah kiri untuk menambah.</small>
+                </div>`;
+            document.getElementById('cart-total').innerText = '0';
+            hitungKembalian();
+            return;
+        }
+
+        cart.forEach((c, index) => {
+            let subtotal = Math.round(c.harga * c.qty);
+            total += subtotal;
+            list.innerHTML += `
+                <div class="cart-item-row d-flex justify-content-between align-items-center gap-2">
+                    <div class="flex-grow-1">
+                        <div class="fw-bold text-dark fs-6">${c.nama}</div>
+                        <div class="text-primary fw-bold">Rp ${subtotal.toLocaleString('id-ID')}</div>
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        <button class="qty-control-btn text-danger" onclick="ubahJumlahKeranjang(${index}, -1)">−</button>
+                        <span class="fw-bold fs-6 px-1">${c.qty} ${c.satuan}</span>
+                        <button class="qty-control-btn text-success" onclick="ubahJumlahKeranjang(${index}, 1)">+</button>
+                        <button class="btn btn-sm btn-outline-danger ms-1" onclick="hapusDariKeranjang(${index})" title="Hapus">🗑️</button>
+                    </div>
+                </div>`;
+        });
+
+        document.getElementById('cart-total').innerText = total.toLocaleString('id-ID');
+        hitungKembalian();
+    }
+
+    function setUangCepat(nominal) {
+        const total = getCartTotalRaw();
+        if (nominal === 'pas') {
+            document.getElementById('uang-bayar').value = total;
+        } else {
+            document.getElementById('uang-bayar').value = nominal;
+        }
+        hitungKembalian();
+    }
+
+    function getCartTotalRaw() {
+        let total = 0;
+        cart.forEach(c => {
+            total += Math.round(c.harga * c.qty);
+        });
+        return total;
+    }
+
+    function hitungKembalian() {
+        const total = getCartTotalRaw();
+        const bayar = parseInt(document.getElementById('uang-bayar').value) || 0;
+        const kembali = bayar - total;
+        
+        const kembaliEl = document.getElementById('uang-kembali');
+        const changeBox = document.getElementById('change-box');
+
+        if (kembali >= 0) {
+            kembaliEl.innerText = kembali.toLocaleString('id-ID');
+            changeBox.classList.add('has-change');
+        } else {
+            kembaliEl.innerText = '0 (Kurang Rp ' + Math.abs(kembali).toLocaleString('id-ID') + ')';
+            changeBox.classList.remove('has-change');
+        }
+    }
+
+    function pilihMetodeBayar(metode) {
+        currentPaymentMethod = metode;
+        const tabCash = document.getElementById('tab-bayar-cash');
+        const tabQris = document.getElementById('tab-bayar-qris');
+        const areaCash = document.getElementById('area-cash');
+        const areaQris = document.getElementById('area-qris');
+
+        if (metode === 'cash') {
+            tabCash.className = 'btn btn-primary btn-lg flex-grow-1 fw-bold py-2';
+            tabQris.className = 'btn btn-outline-primary btn-lg flex-grow-1 fw-bold py-2';
+            areaCash.style.display = 'block';
+            areaQris.style.display = 'none';
+        } else {
+            tabCash.className = 'btn btn-outline-primary btn-lg flex-grow-1 fw-bold py-2';
+            tabQris.className = 'btn btn-primary btn-lg flex-grow-1 fw-bold py-2';
+            areaCash.style.display = 'none';
+            areaQris.style.display = 'block';
+            loadQrisDisplay();
+        }
+    }
+
+    async function loadQrisDisplay() {
+        const response = await fetch(`${API_URL}/qris/${currentShopId}`);
+        const data = await response.json();
+        const img = document.getElementById('qris-image-display');
+        const notFound = document.getElementById('qris-not-found');
+
+        if (data && data.url) {
+            img.src = data.url;
+            img.style.display = 'inline-block';
+            notFound.style.display = 'none';
+        } else {
+            img.style.display = 'none';
+            notFound.style.display = 'block';
+        }
+    }
+
+    async function prosesSelesaiTransaksi() {
+        if (cart.length === 0) return alert("Keranjang belanja masih kosong! Silakan pilih barang terlebih dahulu.");
+        
+        const total = getCartTotalRaw();
+        let bayar = parseInt(document.getElementById('uang-bayar').value) || 0;
+        let kembali = 0;
+
+        if (currentPaymentMethod === 'cash') {
+            if (bayar < total) {
+                return alert(`Uang yang diterima (Rp ${bayar.toLocaleString('id-ID')}) masih kurang!\nTotal belanja adalah Rp ${total.toLocaleString('id-ID')}.`);
+            }
+            kembali = bayar - total;
+        } else {
+            bayar = total;
+            kembali = 0;
+        }
+
+        const orderData = {
+            shopId: currentShopId,
+            tanggal: new Date().toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' }),
+            items: cart,
+            total: total,
+            metode: currentPaymentMethod.toUpperCase(),
+            kembali: kembali
+        };
+
+        try {
+            const res = await fetch(`${API_URL}/orders`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(orderData)
+            });
+            const created = await res.json();
+
+            // Tampilkan Modal Struk yang Ramah
+            tampilkanModalStruk({
+                id: created.id,
+                shopName: currentShopName,
+                tanggal: orderData.tanggal,
+                items: orderData.items,
+                total: total,
+                metode: orderData.metode,
+                bayar: bayar,
+                kembali: kembali
+            });
+
+            // Reset keranjang
+            cart = [];
+            document.getElementById('uang-bayar').value = '';
+            updateCartUI();
+        } catch (err) {
+            console.error(err);
+            alert("Terjadi kendala saat menyimpan transaksi.");
+        }
+    }
+
+    function tampilkanModalStruk(data) {
+        document.getElementById('rec-shop-name').innerText = (data.shopName || currentShopName).toUpperCase();
+        document.getElementById('rec-date').innerText = data.tanggal;
+        document.getElementById('rec-id').innerText = data.id || '---';
+        document.getElementById('rec-total').innerText = data.total.toLocaleString('id-ID');
+        document.getElementById('rec-method').innerText = data.metode;
+        
+        const cashRow = document.getElementById('rec-cash-row');
+        const changeRow = document.getElementById('rec-change-row');
+
+        if (data.metode === 'CASH') {
+            cashRow.style.display = 'flex';
+            changeRow.style.display = 'flex';
+            document.getElementById('rec-paid').innerText = data.bayar.toLocaleString('id-ID');
+            document.getElementById('rec-change').innerText = data.kembali.toLocaleString('id-ID');
+        } else {
+            cashRow.style.display = 'none';
+            changeRow.style.display = 'none';
+        }
+
+        const itemsWrap = document.getElementById('rec-items-list');
+        itemsWrap.innerHTML = '';
+        data.items.forEach(i => {
+            const sub = Math.round(i.harga * i.qty);
+            itemsWrap.innerHTML += `
+                <div class="d-flex justify-content-between mb-1">
+                    <span>${i.qty} ${i.satuan} ${i.nama}</span>
+                    <span class="fw-bold">Rp ${sub.toLocaleString('id-ID')}</span>
+                </div>`;
+        });
+
+        if (receiptModalInstance) {
+            receiptModalInstance.show();
+        }
+    }
+
+    // --- FITUR: RIWAYAT PENJUALAN ---
+    async function renderRiwayat() {
+        if (!currentShopId) return;
+        const response = await fetch(`${API_URL}/orders/${currentShopId}`);
+        const orders = await response.json();
+        const reversed = orders.reverse();
+
+        const list = document.getElementById('history-list');
+        list.innerHTML = '';
+
+        let totalOmzet = 0;
+        reversed.forEach(o => totalOmzet += (o.total || 0));
+
+        document.getElementById('history-total-omzet').innerText = 'Rp ' + totalOmzet.toLocaleString('id-ID');
+        document.getElementById('history-total-count').innerText = `${reversed.length} Transaksi`;
+
+        if (reversed.length === 0) {
+            list.innerHTML = '<div class="text-center text-muted py-5"><p class="fs-5 m-0">Belum ada transaksi penjualan yang tercatat.</p></div>';
+            return;
+        }
+
+        reversed.forEach(order => {
+            let itemText = order.items.map(i => `${i.qty} ${i.satuan} ${i.nama}`).join(', ');
+            list.innerHTML += `
+                <div class="list-group-item p-3 rounded-3 mb-2 border shadow-sm">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="badge bg-primary fs-6 px-3 py-1">Transaksi #${order.id}</span>
+                        <small class="text-muted fw-bold">${order.tanggal}</small>
+                    </div>
+                    <div class="text-dark fs-6 mb-2 fw-medium">${itemText}</div>
+                    <div class="d-flex justify-content-between align-items-center pt-2 border-top">
+                        <span class="badge bg-${order.metode === 'CASH' ? 'success' : 'info'} fs-6 px-3 py-1">${order.metode}</span>
+                        <div class="d-flex align-items-center gap-3">
+                            <span class="fs-5 fw-bold text-success">Rp ${(order.total || 0).toLocaleString('id-ID')}</span>
+                            <button class="btn btn-sm btn-outline-primary fw-bold" onclick='tampilkanModalStruk(${JSON.stringify({
+                                id: order.id,
+                                shopName: currentShopName,
+                                tanggal: order.tanggal,
+                                items: order.items,
+                                total: order.total,
+                                metode: order.metode,
+                                bayar: order.total + (order.kembali || 0),
+                                kembali: order.kembali || 0
+                            })})'>
+                                🖨️ Struk
+                            </button>
+                        </div>
+                    </div>
+                </div>`;
+        });
+    }
+
+    // --- FITUR: PENGATURAN QRIS ---
+    async function bukaQrisSettings() {
+        const pwd = prompt("Keamanan Khusus Pedagang.\nMasukkan Kata Sandi Toko:\n(Petunjuk: admin123)");
+        if (pwd === "admin123") {
+            navigasi('page-qris');
+            const response = await fetch(`${API_URL}/qris/${currentShopId}`);
+            const data = await response.json();
+            document.getElementById('input-qris').value = data.url || '';
+            document.getElementById('qris-settings-preview').src = data.url || 'https://via.placeholder.com/200?text=Belum+Ada+QRIS';
+        } else if (pwd !== null) {
+            alert("Kata sandi salah! (Petunjuk: admin123)");
+        }
+    }
+
+    document.getElementById('qris-file-input').addEventListener('change', async function() {
+        const file = this.files[0];
+        if (!file) return;
+        try {
+            const dataUrl = await prosesDanKompresGambar(file);
+            document.getElementById('input-qris').value = dataUrl;
+            document.getElementById('qris-settings-preview').src = dataUrl;
+        } catch (e) {
+            console.error(e);
+        }
+    });
+
+    async function simpanQris() {
+        let url = document.getElementById('input-qris').value;
+        if (url) {
+            await fetch(`${API_URL}/qris`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ shopId: currentShopId, url: url })
+            });
+            alert("✅ Gambar QRIS Berhasil disimpan!");
+            navigasi('page-dashboard');
+        } else {
+            alert("Silakan masukkan URL atau pilih foto QRIS terlebih dahulu.");
+        }
+    }
+
+    async function hapusQris() {
+        if (confirm("Apakah Anda yakin ingin menghapus gambar QRIS?")) {
+            await fetch(`${API_URL}/qris/${currentShopId}`, { method: 'DELETE' });
+            document.getElementById('input-qris').value = '';
+            document.getElementById('qris-settings-preview').src = 'https://via.placeholder.com/200?text=Belum+Ada+QRIS';
+            alert("QRIS Berhasil dihapus.");
+        }
+    }
+
+    // --- FITUR: KALKULATOR ---
+    const calcDisplay = document.getElementById('calc-display');
+    function calcInput(val) { calcDisplay.value += val; }
+    function calcClear() { calcDisplay.value = ''; }
+    function calcResult() {
+        try { calcDisplay.value = eval(calcDisplay.value); } 
+        catch { calcDisplay.value = 'Error'; }
+    }
+</script>
+</body>
+</html>

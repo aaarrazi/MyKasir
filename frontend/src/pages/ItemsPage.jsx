@@ -1,0 +1,349 @@
+import { useState, useEffect } from 'react';
+import {
+  Plus,
+  Pencil,
+  Trash2,
+  Search,
+  Save,
+  Upload,
+  Loader2,
+  Package,
+} from 'lucide-react';
+import BackBar from '../components/BackBar';
+import BottomSheet from '../components/BottomSheet';
+import { api } from '../lib/api';
+import { formatRupiah } from '../lib/format';
+import { compressImageFile } from '../lib/image';
+import { hapticTap, hapticSuccess } from '../lib/haptics';
+
+const SATUAN_OPTIONS = [
+  { value: 'pcs', label: 'Pcs / Bungkus / Buah' },
+  { value: 'kg', label: 'Kilogram (Kg)' },
+  { value: 'liter', label: 'Liter (L)' },
+  { value: 'porsi', label: 'Porsi' },
+  { value: 'ikat', label: 'Ikat' },
+];
+
+export default function ItemsPage({ shop, onBack, showToast, askConfirm }) {
+  const [items, setItems] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [search, setSearch] = useState('');
+  const [formOpen, setFormOpen] = useState(false);
+  const [editId, setEditId] = useState(null);
+  const [nama, setNama] = useState('');
+  const [harga, setHarga] = useState('');
+  const [satuan, setSatuan] = useState('pcs');
+  const [gambar, setGambar] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
+
+  async function loadItems() {
+    setLoading(true);
+    setError('');
+    try {
+      const data = await api.getItems(shop.id);
+      setItems(data);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    loadItems();
+  }, [shop.id]);
+
+  function openAddSheet() {
+    hapticTap();
+    setEditId(null);
+    setNama('');
+    setHarga('');
+    setSatuan('pcs');
+    setGambar('');
+    setFormOpen(true);
+  }
+
+  function startEdit(item) {
+    hapticTap();
+    setEditId(item.id);
+    setNama(item.nama);
+    setHarga(String(item.harga));
+    setSatuan(item.satuan || 'pcs');
+    setGambar(item.gambar || '');
+    setFormOpen(true);
+  }
+
+  async function handleFileChange(e) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      showToast('Format file harus berupa foto/gambar.', 'error');
+      return;
+    }
+    try {
+      const dataUrl = await compressImageFile(file);
+      setGambar(dataUrl);
+    } catch {
+      showToast('Gagal memproses foto barang.', 'error');
+    }
+  }
+
+  async function handleSubmit(e) {
+    e.preventDefault();
+    setSaving(true);
+    setError('');
+    try {
+      const payload = {
+        shopId: shop.id,
+        nama: nama.trim(),
+        harga: parseInt(harga, 10) || 0,
+        satuan,
+        gambar: gambar || null,
+      };
+
+      if (editId) {
+        await api.updateItem(editId, payload);
+        showToast('Barang berhasil diperbarui!');
+      } else {
+        await api.createItem(payload);
+        showToast('Barang baru ditambahkan!');
+      }
+
+      hapticSuccess();
+      setFormOpen(false);
+      await loadItems();
+    } catch (err) {
+      showToast(err.message, 'error');
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  function handleDelete(item) {
+    askConfirm({
+      title: 'Hapus Barang?',
+      message: `Barang "${item.nama}" akan dihapus permanen dari toko ini.`,
+      confirmLabel: 'Ya, Hapus',
+      danger: true,
+      onConfirm: async () => {
+        try {
+          await api.deleteItem(item.id);
+          showToast('Barang dihapus.', 'info');
+          await loadItems();
+        } catch (err) {
+          showToast(err.message, 'error');
+        }
+      },
+    });
+  }
+
+  const filtered = items.filter((item) =>
+    item.nama.toLowerCase().includes(search.trim().toLowerCase())
+  );
+
+  return (
+    <div className="space-y-4 pb-28">
+      <BackBar
+        title={`Barang (${filtered.length})`}
+        onBack={onBack}
+        rightSlot={
+          <button
+            type="button"
+            onClick={openAddSheet}
+            className="inline-flex items-center gap-1.5 bg-[#53B175] hover:bg-[#489E67] active:scale-95 text-white font-bold text-sm px-4 py-2.5 rounded-full shadow-[0_6px_14px_rgba(83,177,117,0.3)] transition"
+          >
+            <Plus className="w-4 h-4" strokeWidth={2.8} />
+            Tambah
+          </button>
+        }
+      />
+
+      {error && (
+        <div className="p-4 rounded-[15px] bg-rose-50 border border-rose-200 text-rose-700 font-semibold text-sm">
+          {error}
+        </div>
+      )}
+
+      {/* Search Bar langsung terlihat di atas layar HP */}
+      <div className="relative">
+        <Search className="w-5 h-5 text-[#181725]/70 absolute left-4 top-1/2 -translate-y-1/2" />
+        <input
+          type="text"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder="Cari nama barang..."
+          className="w-full h-[50px] pl-12 pr-4 text-base font-semibold text-[#181725] bg-[#F2F3F2] rounded-[15px] focus:outline-none focus:ring-2 focus:ring-[#53B175]/40 placeholder:text-[#7C7C7C]"
+        />
+      </div>
+
+      {/* Grid Daftar Barang */}
+      {loading ? (
+        <div className="bg-white rounded-[18px] border border-[#E2E2E2] py-12 text-center text-[#7C7C7C]">
+          <Loader2 className="w-8 h-8 animate-spin mx-auto mb-2 text-[#53B175]" />
+          Memuat barang...
+        </div>
+      ) : filtered.length === 0 ? (
+        <div className="bg-white rounded-[18px] border border-dashed border-[#E2E2E2] py-12 px-4 text-center text-[#7C7C7C]">
+          <Package className="w-12 h-12 mx-auto mb-2 text-[#7C7C7C]/40" />
+          <p className="font-bold text-[#181725]">Belum ada barang.</p>
+          <p className="text-sm mt-1 mb-4">
+            Tekan tombol &ldquo;+ Tambah&rdquo; untuk memasukkan barang dagangan Anda.
+          </p>
+          <button
+            type="button"
+            onClick={openAddSheet}
+            className="inline-flex items-center gap-1.5 bg-[#53B175] text-white font-bold text-sm px-5 py-3 rounded-full shadow"
+          >
+            <Plus className="w-4 h-4" />
+            Tambah Barang Pertama
+          </button>
+        </div>
+      ) : (
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-3.5">
+          {filtered.map((item) => (
+            <div
+              key={item.id}
+              className="bg-white rounded-[18px] border border-[#E2E2E2] p-2.5 sm:p-3.5 flex flex-col justify-between gap-2.5 shadow-[0_4px_14px_rgba(24,23,37,0.03)]"
+            >
+              <div>
+                <div className="aspect-[4/3] rounded-[13px] bg-[#FCFCFC] overflow-hidden mb-2">
+                  <img
+                    src={item.gambar || '/placeholder.svg'}
+                    alt={item.nama}
+                    onError={(e) => {
+                      e.currentTarget.src = '/placeholder.svg';
+                    }}
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+                <div className="font-bold text-[#181725] text-[14px] sm:text-[15px] leading-snug line-clamp-2">
+                  {item.nama}
+                </div>
+                <div className="text-xs font-medium text-[#7C7C7C] mt-0.5">
+                  per {item.satuan}
+                </div>
+              </div>
+
+              <div className="space-y-2 pt-1">
+                <div className="text-[#181725] font-extrabold text-[15px] sm:text-[16px] tabular-nums truncate">
+                  {formatRupiah(item.harga)}
+                </div>
+                <div className="grid grid-cols-2 gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => startEdit(item)}
+                    className="inline-flex items-center justify-center gap-1 py-2.5 rounded-[12px] bg-[#F8A44C]/15 active:scale-95 text-[#B46414] font-bold text-xs transition"
+                  >
+                    <Pencil className="w-3.5 h-3.5" />
+                    Ubah
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleDelete(item)}
+                    className="inline-flex items-center justify-center gap-1 py-2.5 rounded-[12px] bg-rose-50 active:scale-95 text-rose-700 font-bold text-xs transition"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                    Hapus
+                  </button>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* BottomSheet Tambah / Edit Barang */}
+      <BottomSheet
+        open={formOpen}
+        onClose={() => setFormOpen(false)}
+        title={editId ? 'Ubah Barang' : 'Tambah Barang Baru'}
+        subtitle={shop.name}
+        footer={
+          <button
+            type="submit"
+            form="item-sheet-form"
+            disabled={saving}
+            className={`w-full h-[56px] inline-flex items-center justify-center gap-2 rounded-[18px] font-bold text-base text-white shadow transition ${
+              editId
+                ? 'bg-[#F8A44C] hover:bg-[#e5923a]'
+                : 'bg-[#53B175] hover:bg-[#489E67]'
+            }`}
+          >
+            <Save className="w-5 h-5" />
+            {saving ? 'Menyimpan...' : editId ? 'Simpan Perubahan' : 'Simpan Barang'}
+          </button>
+        }
+      >
+        <form id="item-sheet-form" onSubmit={handleSubmit} className="space-y-4">
+          <div>
+            <label className="block text-sm font-semibold text-[#7C7C7C] mb-1.5">
+              Nama Barang <span className="text-rose-600">*</span>
+            </label>
+            <input
+              type="text"
+              required
+              autoFocus
+              value={nama}
+              onChange={(e) => setNama(e.target.value)}
+              placeholder="Contoh: Beras Ramos 5kg"
+              className="w-full px-4 py-3 text-base font-medium text-[#181725] bg-[#F2F3F2] rounded-[15px] border border-transparent focus:border-[#53B175] focus:bg-white focus:outline-none transition"
+            />
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block text-sm font-semibold text-[#7C7C7C] mb-1.5">
+                Harga Jual (Rp) <span className="text-rose-600">*</span>
+              </label>
+              <input
+                type="number"
+                inputMode="numeric"
+                min="0"
+                required
+                value={harga}
+                onChange={(e) => setHarga(e.target.value)}
+                placeholder="15000"
+                className="w-full px-4 py-3 text-base font-medium text-[#181725] bg-[#F2F3F2] rounded-[15px] border border-transparent focus:border-[#53B175] focus:bg-white focus:outline-none transition"
+              />
+            </div>
+
+            <div>
+              <label className="block text-sm font-semibold text-[#7C7C7C] mb-1.5">Satuan</label>
+              <select
+                value={satuan}
+                onChange={(e) => setSatuan(e.target.value)}
+                className="w-full px-3.5 py-3 text-base font-medium text-[#181725] bg-[#F2F3F2] rounded-[15px] border border-transparent focus:border-[#53B175] focus:bg-white focus:outline-none transition"
+              >
+                {SATUAN_OPTIONS.map((opt) => (
+                  <option key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-3.5 bg-[#F2F3F2]/70 rounded-[15px] p-3">
+            <img
+              src={gambar || '/placeholder.svg'}
+              alt="Preview barang"
+              onError={(e) => {
+                e.currentTarget.src = '/placeholder.svg';
+              }}
+              className="w-16 h-16 rounded-[13px] object-cover border border-[#E2E2E2] bg-white shrink-0"
+            />
+            <div className="flex-1 min-w-0">
+              <label className="inline-flex items-center gap-2 bg-white text-[#53B175] border border-[#53B175]/40 font-bold text-sm px-3.5 py-2 rounded-[12px] cursor-pointer">
+                <Upload className="w-4 h-4" />
+                {gambar ? 'Ganti Foto' : 'Pilih Foto'}
+                <input type="file" accept="image/*" onChange={handleFileChange} className="hidden" />
+              </label>
+              <p className="text-xs text-[#7C7C7C] mt-1">Otomatis dikompres agar ringan.</p>
+            </div>
+          </div>
+        </form>
+      </BottomSheet>
+    </div>
+  );
+}

@@ -1,0 +1,126 @@
+@import "tailwindcss";
+
+@theme {
+  --color-brand: #53B175;
+  --color-brand-dark: #489E67;
+  --color-ink: #181725;
+  --color-muted: #7C7C7C;
+  --color-surface: #FCFCFC;
+  --color-surface-muted: #F2F3F2;
+  --color-line: #E2E2E2;
+  --font-sans: "Plus Jakarta Sans", "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+}
+
+@layer base {
+  * {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html,
+  body {
+    overscroll-behavior-y: none;
+    background-color: #FCFCFC;
+    color: #181725;
+    font-family: var(--font-sans);
+  }
+
+  button {
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+}
+
+/* Safe area helpers untuk notch & gesture bar HP */
+.safe-top {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+.safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* Animasi transisi native mobile */
+@keyframes sheetSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(36px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pageFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes toastSlideDown {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -14px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+.animate-sheet-up {
+  animation: sheetSlideUp 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-page-in {
+  animation: pageFadeIn 0.2s ease-out forwards;
+}
+
+.animate-toast-in {
+  animation: toastSlideDown 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Soft pastel mesh backdrop terinspirasi dari layar Login Figma */
+.nectar-auth-bg {
+  background-color: #FCFCFC;
+  background-image:
+    radial-gradient(circle at 12% 8%, rgba(83, 177, 117, 0.16) 0%, transparent 42%),
+    radial-gradient(circle at 88% 12%, rgba(248, 164, 76, 0.18) 0%, transparent 40%),
+    radial-gradient(circle at 82% 90%, rgba(247, 165, 147, 0.16) 0%, transparent 42%),
+    radial-gradient(circle at 15% 88%, rgba(183, 223, 245, 0.18) 0%, transparent 40%);
+}
+
+/* Cetak Struk Bersih (Thermal / A4) */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+
+  .receipt-print-area,
+  .receipt-print-area * {
+    visibility: visible;
+  }
+
+  .receipt-print-area {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 100%;
+    max-width: 80mm;
+    margin: 0;
+    padding: 8px;
+    border: none !important;
+    box-shadow: none !important;
+    background: #ffffff !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+}
