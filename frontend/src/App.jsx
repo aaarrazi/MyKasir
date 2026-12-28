@@ -112,6 +112,11 @@ export default function App() {
     setCart((prev) => prev.filter((_, i) => i !== index));
   }
 
+  function handleAdjustCartItemQty(itemId, delta) {
+    const idx = cart.findIndex((c) => c.id === itemId);
+    if (idx >= 0) handleUpdateCartQty(idx, delta);
+  }
+
   function handleLogout() {
     askConfirm({
       title: 'Keluar dari MyKasir?',
@@ -159,20 +164,18 @@ export default function App() {
   const showBottomNav = Boolean(user && activeShop && page !== 'home');
 
   return (
-    <div className="min-h-screen sm:max-w-6xl sm:mx-auto sm:px-6 sm:py-5">
+    <div className="min-h-dvh sm:max-w-6xl sm:mx-auto sm:px-6 sm:py-5">
       <Toast toast={toast} />
       <ConfirmSheet config={confirmConfig} onCancel={() => setConfirmConfig(null)} />
 
       {!user ? (
-        <div className="px-4 py-4 sm:px-0">
-          <AuthPage
-            onAuthSuccess={(u) => {
-              setUser(u);
-              setPage('home');
-              showToast(`Selamat datang, ${u.name}!`);
-            }}
-          />
-        </div>
+        <AuthPage
+          onAuthSuccess={(u) => {
+            setUser(u);
+            setPage('home');
+            showToast(`Selamat datang, ${u.name}!`);
+          }}
+        />
       ) : (
         <>
           <Header
@@ -182,7 +185,7 @@ export default function App() {
             onLogout={handleLogout}
           />
 
-          <main key={page} className="animate-page-in px-4 sm:px-0">
+          <main key={page} className="animate-page-in px-3.5 sm:px-0">
             <InstallBanner />
 
             {page === 'home' && (
@@ -206,6 +209,7 @@ export default function App() {
                 shop={activeShop}
                 cart={cart}
                 onAddItem={handleAddItemToCart}
+                onAdjustItemQty={handleAdjustCartItemQty}
                 onGoToCart={() => handleNavigate('cart')}
                 onBack={() => handleNavigate('dashboard')}
                 showToast={showToast}

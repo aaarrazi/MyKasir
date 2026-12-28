@@ -34,21 +34,25 @@ export default function HistoryPage({ shop, onBack }) {
   const totalOmzet = orders.reduce((sum, o) => sum + (Number(o.total) || 0), 0);
 
   return (
-    <div className="space-y-5 pb-24">
+    <div className="space-y-3.5 sm:space-y-5 pb-24">
       <BackBar title="Riwayat Penjualan" onBack={onBack} />
 
-      {/* Ringkasan Omzet (Pastel Cards Figma style) */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div className="bg-[#53B175]/12 border border-[#53B175]/50 rounded-[18px] p-5">
-          <div className="text-sm font-semibold text-[#7C7C7C]">Total Pendapatan Terjual</div>
-          <div className="text-3xl font-extrabold text-[#181725] mt-1">
+      {/* Ringkasan Omzet (2 kolom ringkas di HP agar daftar transaksi langsung terlihat) */}
+      <div className="grid grid-cols-2 gap-2.5 sm:gap-4">
+        <div className="bg-[#53B175]/12 border border-[#53B175]/50 rounded-[16px] sm:rounded-[18px] p-3.5 sm:p-5">
+          <div className="text-[11px] sm:text-sm font-semibold text-[#7C7C7C] leading-snug">
+            Total Pendapatan
+          </div>
+          <div className="text-lg sm:text-3xl font-extrabold text-[#181725] mt-1 tabular-nums truncate">
             {formatRupiah(totalOmzet)}
           </div>
         </div>
-        <div className="bg-[#B7DFF5]/28 border border-[#8AC7EB] rounded-[18px] p-5">
-          <div className="text-sm font-semibold text-[#7C7C7C]">Total Jumlah Transaksi</div>
-          <div className="text-3xl font-extrabold text-[#181725] mt-1">
-            {orders.length} Transaksi
+        <div className="bg-[#B7DFF5]/28 border border-[#8AC7EB] rounded-[16px] sm:rounded-[18px] p-3.5 sm:p-5">
+          <div className="text-[11px] sm:text-sm font-semibold text-[#7C7C7C] leading-snug">
+            Jumlah Transaksi
+          </div>
+          <div className="text-lg sm:text-3xl font-extrabold text-[#181725] mt-1 tabular-nums">
+            {orders.length} <span className="text-xs sm:text-lg font-bold text-[#7C7C7C]">trx</span>
           </div>
         </div>
       </div>
@@ -125,7 +129,7 @@ export default function HistoryPage({ shop, onBack }) {
                             kembali: order.kembali || 0,
                           })
                         }
-                        className="inline-flex items-center gap-1.5 bg-[#F2F3F2] hover:bg-[#53B175] hover:text-white text-[#181725] font-bold text-xs px-3.5 py-2 rounded-[12px] transition"
+                        className="inline-flex items-center justify-center gap-1.5 min-h-[40px] bg-[#F2F3F2] hover:bg-[#53B175] hover:text-white active:scale-95 text-[#181725] font-bold text-xs px-3.5 rounded-[12px] transition"
                       >
                         <Printer className="w-4 h-4" />
                         Struk

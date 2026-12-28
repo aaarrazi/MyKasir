@@ -60,7 +60,7 @@ export default function BottomSheet({
                 type="button"
                 onClick={onClose}
                 aria-label="Tutup"
-                className="p-2 rounded-full bg-[#F2F3F2] hover:bg-[#E2E2E2] text-[#181725] transition shrink-0"
+                className="w-10 h-10 flex items-center justify-center rounded-full bg-[#F2F3F2] hover:bg-[#E2E2E2] active:scale-95 text-[#181725] transition shrink-0"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -70,8 +70,8 @@ export default function BottomSheet({
 
         {/* Single Scrollable Body (tidak ada nested scroll) */}
         <div
-          className={`flex-1 overflow-y-auto overscroll-contain px-4 sm:px-5 py-4 ${
-            footer ? '' : 'safe-bottom'
+          className={`flex-1 overflow-y-auto overscroll-contain px-4 sm:px-5 pt-4 ${
+            footer ? 'pb-4' : 'sheet-safe-bottom'
           }`}
         >
           {children}
@@ -79,7 +79,7 @@ export default function BottomSheet({
 
         {/* Sticky Footer (opsional) */}
         {footer && (
-          <div className="shrink-0 px-4 sm:px-5 pt-3 pb-4 border-t border-[#E2E2E2] bg-white safe-bottom">
+          <div className="shrink-0 px-4 sm:px-5 pt-3 sheet-safe-bottom border-t border-[#E2E2E2] bg-white">
             {footer}
           </div>
         )}

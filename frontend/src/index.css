@@ -19,6 +19,7 @@
   html,
   body {
     overscroll-behavior-y: none;
+    overflow-x: hidden;
     background-color: #FCFCFC;
     color: #181725;
     font-family: var(--font-sans);
@@ -31,13 +32,34 @@
   }
 }
 
-/* Safe area helpers untuk notch & gesture bar HP */
+/* Safe area helpers untuk notch, status bar & gesture bar HP Android/iOS */
 .safe-top {
   padding-top: env(safe-area-inset-top, 0px);
 }
 
 .safe-bottom {
   padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.header-safe-top {
+  padding-top: calc(0.625rem + env(safe-area-inset-top, 0px));
+}
+
+.nav-safe-bottom {
+  padding-bottom: calc(0.45rem + env(safe-area-inset-bottom, 0px));
+}
+
+.sheet-safe-bottom {
+  padding-bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 
 /* Animasi transisi native mobile */

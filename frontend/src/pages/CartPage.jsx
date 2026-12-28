@@ -136,7 +136,7 @@ export default function CartPage({
   }
 
   return (
-    <div className="pb-28">
+    <div className={cart.length > 0 ? 'pb-44 lg:pb-24' : 'pb-24'}>
       <BackBar
         title={`Keranjang (${totalCount})`}
         onBack={onBack}
@@ -145,7 +145,7 @@ export default function CartPage({
             <button
               type="button"
               onClick={handleClear}
-              className="text-xs font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 px-3.5 py-2 rounded-full transition"
+              className="min-h-[40px] text-xs font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 active:scale-95 px-3.5 rounded-full transition"
             >
               Kosongkan
             </button>
@@ -218,19 +218,19 @@ export default function CartPage({
                           type="button"
                           onClick={() => onRemoveItem(index)}
                           aria-label="Hapus item"
-                          className="p-1.5 -mr-1 text-[#7C7C7C] hover:text-rose-600 rounded-full transition shrink-0"
+                          className="w-9 h-9 flex items-center justify-center -mr-1.5 -mt-1 text-[#7C7C7C] hover:text-rose-600 rounded-full transition shrink-0"
                         >
                           <X className="w-4 h-4" />
                         </button>
                       </div>
 
-                      <div className="flex items-center justify-between gap-2 mt-3">
+                      <div className="flex items-center justify-between gap-2 mt-2.5">
                         <div className="flex items-center gap-2 shrink-0">
                           <button
                             type="button"
                             onClick={() => onUpdateQty(index, -1)}
                             aria-label="Kurangi"
-                            className="w-9 h-9 rounded-[12px] border border-[#E2E2E2] bg-white active:scale-95 text-[#7C7C7C] flex items-center justify-center transition"
+                            className="w-10 h-10 rounded-[12px] border border-[#E2E2E2] bg-white active:scale-95 text-[#7C7C7C] flex items-center justify-center transition"
                           >
                             <Minus className="w-4 h-4" strokeWidth={2.5} />
                           </button>
@@ -242,7 +242,7 @@ export default function CartPage({
                             type="button"
                             onClick={() => onUpdateQty(index, 1)}
                             aria-label="Tambah"
-                            className="w-9 h-9 rounded-[12px] border border-[#E2E2E2] bg-white active:scale-95 text-[#53B175] flex items-center justify-center transition"
+                            className="w-10 h-10 rounded-[12px] border border-[#E2E2E2] bg-white active:scale-95 text-[#53B175] flex items-center justify-center transition"
                           >
                             <Plus className="w-4 h-4" strokeWidth={2.5} />
                           </button>
@@ -317,14 +317,14 @@ export default function CartPage({
                   <label className="block text-xs font-bold text-[#7C7C7C] mb-1.5">
                     Pilih Cepat Uang Pembeli:
                   </label>
-                  <div className="flex items-center gap-2 overflow-x-auto pb-1 -mx-1 px-1">
+                  <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 -mx-1 px-1">
                     <button
                       type="button"
                       onClick={() => {
                         hapticTap();
                         setCashPaid(String(total));
                       }}
-                      className="shrink-0 px-3.5 py-2 rounded-full bg-[#53B175]/15 border border-[#53B175]/50 text-[#2E7D4B] font-extrabold text-xs active:scale-95 transition"
+                      className="shrink-0 min-h-[38px] px-3.5 rounded-full bg-[#53B175]/15 border border-[#53B175]/50 text-[#2E7D4B] font-extrabold text-xs active:scale-95 transition"
                     >
                       Uang Pas
                     </button>
@@ -336,7 +336,7 @@ export default function CartPage({
                           hapticTap();
                           setCashPaid(String(nom.value));
                         }}
-                        className="shrink-0 px-3.5 py-2 rounded-full bg-[#F2F3F2] hover:bg-[#E2E2E2] text-[#181725] font-bold text-xs active:scale-95 transition"
+                        className="shrink-0 min-h-[38px] px-3.5 rounded-full bg-[#F2F3F2] hover:bg-[#E2E2E2] text-[#181725] font-bold text-xs active:scale-95 transition"
                       >
                         {nom.label}
                       </button>
@@ -397,7 +397,7 @@ export default function CartPage({
               type="button"
               disabled={submitting || cart.length === 0}
               onClick={handleCheckout}
-              className="w-full h-[60px] bg-[#53B175] hover:bg-[#489E67] active:scale-[0.98] disabled:opacity-50 text-white font-bold text-[16px] px-5 rounded-[19px] shadow-[0_10px_24px_rgba(83,177,117,0.3)] flex items-center justify-between gap-2 transition"
+              className="hidden lg:flex w-full h-[60px] bg-[#53B175] hover:bg-[#489E67] active:scale-[0.98] disabled:opacity-50 text-white font-bold text-[16px] px-5 rounded-[19px] shadow-[0_10px_24px_rgba(83,177,117,0.3)] items-center justify-between gap-2 transition"
             >
               <span>{submitting ? 'Menyimpan...' : 'Selesaikan Transaksi'}</span>
               <span className="bg-[#489E67] text-white text-sm font-extrabold px-3 py-1 rounded-[8px] tabular-nums shrink-0">
@@ -405,6 +405,23 @@ export default function CartPage({
               </span>
             </button>
           </div>
+        </div>
+      )}
+
+      {/* Sticky Checkout Bar khusus Mobile (selalu terlihat di atas BottomNav) */}
+      {cart.length > 0 && (
+        <div className="no-print lg:hidden fixed bottom-[70px] inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-[#E2E2E2] px-3.5 py-2.5 shadow-[0_-6px_20px_rgba(24,23,37,0.06)]">
+          <button
+            type="button"
+            disabled={submitting || cart.length === 0}
+            onClick={handleCheckout}
+            className="w-full h-[54px] bg-[#53B175] hover:bg-[#489E67] active:scale-[0.98] disabled:opacity-50 text-white font-bold text-[15px] px-4 rounded-[16px] shadow-[0_8px_20px_rgba(83,177,117,0.32)] flex items-center justify-between gap-2 transition"
+          >
+            <span>{submitting ? 'Menyimpan...' : 'Selesaikan Transaksi'}</span>
+            <span className="bg-white/20 text-white text-sm font-extrabold px-3 py-1 rounded-[10px] tabular-nums shrink-0">
+              {formatRupiah(total)}
+            </span>
+          </button>
         </div>
       )}
 

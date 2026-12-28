@@ -8,6 +8,7 @@ import {
   Upload,
   Loader2,
   Package,
+  X,
 } from 'lucide-react';
 import BackBar from '../components/BackBar';
 import BottomSheet from '../components/BottomSheet';
@@ -143,7 +144,7 @@ export default function ItemsPage({ shop, onBack, showToast, askConfirm }) {
   );
 
   return (
-    <div className="space-y-4 pb-28">
+    <div className="space-y-3 sm:space-y-4 pb-24">
       <BackBar
         title={`Barang (${filtered.length})`}
         onBack={onBack}
@@ -151,7 +152,7 @@ export default function ItemsPage({ shop, onBack, showToast, askConfirm }) {
           <button
             type="button"
             onClick={openAddSheet}
-            className="inline-flex items-center gap-1.5 bg-[#53B175] hover:bg-[#489E67] active:scale-95 text-white font-bold text-sm px-4 py-2.5 rounded-full shadow-[0_6px_14px_rgba(83,177,117,0.3)] transition"
+            className="inline-flex items-center justify-center gap-1.5 min-h-[40px] bg-[#53B175] hover:bg-[#489E67] active:scale-95 text-white font-bold text-sm px-4 rounded-full shadow-[0_6px_14px_rgba(83,177,117,0.3)] transition"
           >
             <Plus className="w-4 h-4" strokeWidth={2.8} />
             Tambah
@@ -160,21 +161,33 @@ export default function ItemsPage({ shop, onBack, showToast, askConfirm }) {
       />
 
       {error && (
-        <div className="p-4 rounded-[15px] bg-rose-50 border border-rose-200 text-rose-700 font-semibold text-sm">
+        <div className="p-3.5 rounded-[14px] bg-rose-50 border border-rose-200 text-rose-700 font-semibold text-sm">
           {error}
         </div>
       )}
 
-      {/* Search Bar langsung terlihat di atas layar HP */}
-      <div className="relative">
-        <Search className="w-5 h-5 text-[#181725]/70 absolute left-4 top-1/2 -translate-y-1/2" />
-        <input
-          type="text"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          placeholder="Cari nama barang..."
-          className="w-full h-[50px] pl-12 pr-4 text-base font-semibold text-[#181725] bg-[#F2F3F2] rounded-[15px] focus:outline-none focus:ring-2 focus:ring-[#53B175]/40 placeholder:text-[#7C7C7C]"
-        />
+      {/* Sticky Search Bar di HP */}
+      <div className="sticky top-[58px] sm:static z-20 bg-[#FCFCFC]/95 backdrop-blur-sm py-2 -mx-3.5 px-3.5 sm:mx-0 sm:px-0 sm:py-0">
+        <div className="relative">
+          <Search className="w-4 h-4 sm:w-5 sm:h-5 text-[#181725]/60 absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <input
+            type="text"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Cari nama barang..."
+            className="w-full h-[46px] sm:h-[50px] pl-10 sm:pl-12 pr-10 text-[15px] sm:text-base font-semibold text-[#181725] bg-[#F2F3F2] rounded-[14px] focus:outline-none focus:ring-2 focus:ring-[#53B175]/40 placeholder:text-[#7C7C7C]"
+          />
+          {search && (
+            <button
+              type="button"
+              onClick={() => setSearch('')}
+              aria-label="Hapus pencarian"
+              className="absolute right-1.5 top-1/2 -translate-y-1/2 w-9 h-9 flex items-center justify-center text-[#7C7C7C] rounded-full"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          )}
+        </div>
       </div>
 
       {/* Grid Daftar Barang */}
@@ -233,7 +246,7 @@ export default function ItemsPage({ shop, onBack, showToast, askConfirm }) {
                   <button
                     type="button"
                     onClick={() => startEdit(item)}
-                    className="inline-flex items-center justify-center gap-1 py-2.5 rounded-[12px] bg-[#F8A44C]/15 active:scale-95 text-[#B46414] font-bold text-xs transition"
+                    className="inline-flex items-center justify-center gap-1 min-h-[40px] rounded-[12px] bg-[#F8A44C]/15 active:scale-95 text-[#B46414] font-bold text-xs transition"
                   >
                     <Pencil className="w-3.5 h-3.5" />
                     Ubah
@@ -241,7 +254,7 @@ export default function ItemsPage({ shop, onBack, showToast, askConfirm }) {
                   <button
                     type="button"
                     onClick={() => handleDelete(item)}
-                    className="inline-flex items-center justify-center gap-1 py-2.5 rounded-[12px] bg-rose-50 active:scale-95 text-rose-700 font-bold text-xs transition"
+                    className="inline-flex items-center justify-center gap-1 min-h-[40px] rounded-[12px] bg-rose-50 active:scale-95 text-rose-700 font-bold text-xs transition"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                     Hapus
