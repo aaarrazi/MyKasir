@@ -11,9 +11,14 @@
     "cap:open": "npx cap open android"
   },
   "dependencies": {
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/core": "^9.2.1",
+    "jspdf": "^4.2.1",
+    "jspdf-autotable": "^5.0.9",
     "lucide-react": "^0.511.0",
     "react": "^19.1.0",
-    "react-dom": "^19.1.0"
+    "react-dom": "^19.1.0",
+    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
   },
   "devDependencies": {
     "@capacitor/cli": "^9.2.1",

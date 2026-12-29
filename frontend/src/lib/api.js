@@ -54,6 +54,15 @@ export const api = {
   login: (payload) => apiRequest('/auth/login', { method: 'POST', body: JSON.stringify(payload) }),
   me: () => apiRequest('/auth/me'),
   verifyPin: (pin) => apiRequest('/auth/verify-pin', { method: 'POST', body: JSON.stringify({ pin }) }),
+  googleAuth: (credential) =>
+    apiRequest('/auth/google', { method: 'POST', body: JSON.stringify({ credential }) }),
+  resetPin: (credential, pin) =>
+    apiRequest('/auth/reset-pin', { method: 'POST', body: JSON.stringify({ credential, pin }) }),
+  updateProfile: (payload) => apiRequest('/auth/me', { method: 'PATCH', body: JSON.stringify(payload) }),
+  changePin: (payload) => apiRequest('/auth/me/pin', { method: 'POST', body: JSON.stringify(payload) }),
+  linkGoogle: (credential) =>
+    apiRequest('/auth/me/google', { method: 'POST', body: JSON.stringify({ credential }) }),
+  getBackup: () => apiRequest('/auth/me/backup'),
 
   // Shops
   getShops: () => apiRequest('/shops'),

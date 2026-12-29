@@ -27,9 +27,11 @@ enum SubscriptionStatus {
 
 model User {
   id           Int           @id @default(autoincrement())
-  phone        String        @unique @db.VarChar(20)
+  phone        String?       @unique @db.VarChar(20)
+  email        String?       @unique @db.VarChar(190)
+  googleId     String?       @unique @db.VarChar(64)
   name         String        @db.VarChar(120)
-  pinHash      String        @db.VarChar(255)
+  pinHash      String?       @db.VarChar(255)
   role         UserRole      @default(OWNER)
   createdAt    DateTime      @default(now())
   updatedAt    DateTime      @updatedAt

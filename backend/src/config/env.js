@@ -16,6 +16,7 @@ const env = {
   supabaseUrl: process.env.SUPABASE_URL || '',
   supabaseServiceRoleKey: process.env.SUPABASE_SERVICE_ROLE_KEY || '',
   supabaseStorageBucket: process.env.SUPABASE_STORAGE_BUCKET || 'mykasir-assets',
+  googleClientId: process.env.GOOGLE_CLIENT_ID || '',
 };
 
 module.exports = env;

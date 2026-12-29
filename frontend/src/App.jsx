@@ -16,6 +16,7 @@ import ItemsPage from './pages/ItemsPage';
 import HistoryPage from './pages/HistoryPage';
 import QrisPage from './pages/QrisPage';
 import CalcPage from './pages/CalcPage';
+import ProfilePage from './pages/ProfilePage';
 
 export default function App() {
   const [user, setUser] = useState(null);
@@ -165,7 +166,7 @@ export default function App() {
     );
   }
 
-  const showBottomNav = Boolean(user && activeShop && page !== 'home');
+  const showBottomNav = Boolean(user && activeShop && page !== 'home' && page !== 'profile');
 
   return (
     <div className="min-h-dvh sm:max-w-6xl sm:mx-auto sm:px-6 sm:py-5">
@@ -174,10 +175,10 @@ export default function App() {
 
       {!user ? (
         <AuthPage
-          onAuthSuccess={(u) => {
+          onAuthSuccess={(u, meta) => {
             setUser(u);
             setPage('home');
-            showToast(`Selamat datang, ${u.name}!`);
+            showToast(meta?.isNew ? `Akun dibuat! Selamat datang, ${u.name}!` : `Selamat datang, ${u.name}!`);
           }}
         />
       ) : (
@@ -186,11 +187,22 @@ export default function App() {
             user={user}
             activeShop={page !== 'home' ? activeShop : null}
             onSwitchShop={handleSwitchShop}
+            onOpenProfile={() => handleNavigate('profile')}
             onLogout={handleLogout}
           />
 
           <main key={page} className="animate-page-in px-3.5 sm:px-0">
             <InstallBanner />
+
+            {page === 'profile' && (
+              <ProfilePage
+                user={user}
+                onUserUpdate={(updated) => setUser(updated)}
+                onBack={() => handleNavigate(activeShop ? 'dashboard' : 'home')}
+                onLogout={handleLogout}
+                showToast={showToast}
+              />
+            )}
 
             {page === 'home' && (
               <HomePage
@@ -245,7 +257,11 @@ export default function App() {
             )}
 
             {page === 'history' && activeShop && (
-              <HistoryPage shop={activeShop} onBack={() => handleNavigate('dashboard')} />
+              <HistoryPage
+                shop={activeShop}
+                onBack={() => handleNavigate('dashboard')}
+                showToast={showToast}
+              />
             )}
 
             {page === 'qris' && activeShop && (
