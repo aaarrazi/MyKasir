@@ -138,18 +138,22 @@ export default function App() {
     setActiveShop(shop);
     setCart([]);
     setPage('dashboard');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    document.body.style.overflow = '';
+    window.scrollTo(0, 0);
   }
 
   function handleNavigate(nextPage) {
     setPage(nextPage);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    document.body.style.overflow = '';
+    window.scrollTo(0, 0);
   }
 
   function handleSwitchShop() {
     setActiveShop(null);
     setCart([]);
     setPage('home');
+    document.body.style.overflow = '';
+    window.scrollTo(0, 0);
   }
 
   if (checkingAuth) {

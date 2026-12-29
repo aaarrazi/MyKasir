@@ -16,13 +16,20 @@
     -webkit-tap-highlight-color: transparent;
   }
 
-  html,
-  body {
-    overscroll-behavior-y: none;
-    overflow-x: hidden;
+  html {
     background-color: #FCFCFC;
     color: #181725;
     font-family: var(--font-sans);
+    overscroll-behavior-y: none;
+  }
+
+  body {
+    background-color: #FCFCFC;
+    color: #181725;
+    font-family: var(--font-sans);
+    overflow-x: clip;
+    overscroll-behavior-y: none;
+    -webkit-overflow-scrolling: touch;
   }
 
   button {

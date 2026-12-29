@@ -19,7 +19,6 @@ export default function BottomSheet({
 }) {
   useEffect(() => {
     if (!open) return;
-    const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
 
     function handleKeyDown(e) {
@@ -27,7 +26,7 @@ export default function BottomSheet({
     }
     window.addEventListener('keydown', handleKeyDown);
     return () => {
-      document.body.style.overflow = prevOverflow;
+      document.body.style.overflow = '';
       window.removeEventListener('keydown', handleKeyDown);
     };
   }, [open, onClose]);
