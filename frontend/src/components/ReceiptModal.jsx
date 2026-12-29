@@ -1,20 +1,21 @@
+import { createPortal } from 'react-dom';
 import { Printer, PlusCircle, X, Check } from 'lucide-react';
 import { formatRupiah, formatTanggal } from '../lib/format';
 import { hapticTap } from '../lib/haptics';
 
 export default function ReceiptModal({ receipt, onClose, onNewTransaction }) {
-  if (!receipt) return null;
+  if (!receipt || typeof document === 'undefined') return null;
 
   const isCash = String(receipt.metode || '').toUpperCase() === 'CASH';
 
-  return (
+  return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#181725]/55 backdrop-blur-[2px] sm:p-4 overflow-y-auto"
+      className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center bg-[#181725]/55 backdrop-blur-[2px] sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-label="Struk Pembayaran"
     >
-      <div className="animate-sheet-up bg-white rounded-t-[28px] sm:rounded-[28px] shadow-2xl w-full sm:max-w-md overflow-hidden border-t sm:border border-[#E2E2E2] safe-bottom">
+      <div className="animate-sheet-up bg-white rounded-t-[24px] sm:rounded-[24px] shadow-2xl w-full sm:max-w-md max-h-[88dvh] flex flex-col overflow-hidden border-t sm:border border-[#E2E2E2]">
         {/* Drag Handle (HP) */}
         <div className="no-print sm:hidden flex justify-center pt-3">
           <div className="w-11 h-1.5 rounded-full bg-[#E2E2E2]" />
@@ -94,14 +95,14 @@ export default function ReceiptModal({ receipt, onClose, onNewTransaction }) {
           </div>
         </div>
 
-        <div className="no-print px-5 pb-6 pt-1 flex gap-3">
+        <div className="no-print px-5 pt-2 sheet-safe-bottom flex gap-3 shrink-0 border-t border-[#E2E2E2] bg-white">
           <button
             type="button"
             onClick={() => {
               hapticTap();
               window.print();
             }}
-            className="flex-1 inline-flex items-center justify-center gap-2 bg-[#F2F3F2] hover:bg-[#E2E2E2] text-[#181725] font-bold text-base py-4 rounded-[19px] transition"
+            className="flex-1 inline-flex items-center justify-center gap-2 bg-[#F2F3F2] hover:bg-[#E2E2E2] text-[#181725] font-bold text-sm sm:text-base py-3.5 rounded-[16px] transition"
           >
             <Printer className="w-5 h-5" />
             Cetak Struk
@@ -112,13 +113,14 @@ export default function ReceiptModal({ receipt, onClose, onNewTransaction }) {
               hapticTap();
               (onNewTransaction || onClose)();
             }}
-            className="flex-1 inline-flex items-center justify-center gap-2 bg-[#53B175] hover:bg-[#489E67] text-white font-bold text-base py-4 rounded-[19px] shadow-[0_8px_20px_rgba(83,177,117,0.3)] transition"
+            className="flex-1 inline-flex items-center justify-center gap-2 bg-[#53B175] hover:bg-[#489E67] text-white font-bold text-sm sm:text-base py-3.5 rounded-[16px] shadow-[0_8px_20px_rgba(83,177,117,0.3)] transition"
           >
             <PlusCircle className="w-5 h-5" />
             Selesai
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

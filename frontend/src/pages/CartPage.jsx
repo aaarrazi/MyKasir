@@ -175,11 +175,13 @@ export default function CartPage({
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-          {/* Kolom Kiri: Daftar Item Keranjang (Gaya Figma My Cart) */}
-          <div className="lg:col-span-7 bg-white rounded-[22px] border border-[#E2E2E2] shadow-[0_6px_18px_rgba(24,23,37,0.03)] p-4 sm:p-5">
-            <div className="flex items-center justify-between border-b border-[#E2E2E2] pb-3 mb-1">
-              <h3 className="text-[16px] font-extrabold text-[#181725]">Daftar Belanjaan</h3>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5 sm:gap-5 items-start">
+          {/* Kolom Kiri: Daftar Item Keranjang (Ringkas di HP) */}
+          <div className="lg:col-span-7 bg-white rounded-[18px] sm:rounded-[22px] border border-[#E2E2E2] shadow-[0_4px_14px_rgba(24,23,37,0.03)] p-3.5 sm:p-5">
+            <div className="flex items-center justify-between border-b border-[#E2E2E2] pb-2.5 mb-1">
+              <h3 className="text-[15px] sm:text-[16px] font-extrabold text-[#181725]">
+                Daftar Belanjaan
+              </h3>
               <button
                 type="button"
                 onClick={() => {
@@ -188,68 +190,68 @@ export default function CartPage({
                 }}
                 className="text-xs font-bold text-[#53B175] hover:underline"
               >
-                + Tambah Barang Lagi
+                + Tambah Barang
               </button>
             </div>
 
             <div className="divide-y divide-[#E2E2E2]">
               {cart.map((c, index) => (
-                <div key={`${c.id}-${index}`} className="py-3.5 last:pb-1">
-                  <div className="flex items-start gap-3">
+                <div key={`${c.id}-${index}`} className="py-2.5 last:pb-0.5">
+                  <div className="flex items-center gap-2.5">
                     <img
                       src={c.gambar || '/placeholder.svg'}
                       alt={c.nama}
                       onError={(e) => {
                         e.currentTarget.src = '/placeholder.svg';
                       }}
-                      className="w-14 h-14 rounded-[14px] object-cover border border-[#E2E2E2] bg-[#FCFCFC] shrink-0"
+                      className="w-11 h-11 sm:w-13 sm:h-13 rounded-[11px] object-cover border border-[#E2E2E2] bg-[#FCFCFC] shrink-0"
                     />
                     <div className="flex-1 min-w-0">
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="min-w-0">
-                          <div className="font-bold text-[#181725] text-[15px] leading-snug truncate">
-                            {c.nama}
-                          </div>
-                          <div className="text-xs font-medium text-[#7C7C7C] tabular-nums mt-0.5">
-                            {formatRupiah(c.harga)} / {c.satuan}
-                          </div>
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="font-bold text-[#181725] text-[14px] sm:text-[15px] leading-tight truncate">
+                          {c.nama}
                         </div>
                         <button
                           type="button"
                           onClick={() => onRemoveItem(index)}
                           aria-label="Hapus item"
-                          className="w-9 h-9 flex items-center justify-center -mr-1.5 -mt-1 text-[#7C7C7C] hover:text-rose-600 rounded-full transition shrink-0"
+                          className="w-7 h-7 flex items-center justify-center -mr-1 text-[#7C7C7C] hover:text-rose-600 rounded-full transition shrink-0"
                         >
-                          <X className="w-4 h-4" />
+                          <X className="w-3.5 h-3.5" />
                         </button>
                       </div>
 
-                      <div className="flex items-center justify-between gap-2 mt-2.5">
-                        <div className="flex items-center gap-2 shrink-0">
+                      <div className="flex items-center justify-between gap-2 mt-1.5">
+                        <div className="flex items-center gap-1.5 shrink-0">
                           <button
                             type="button"
                             onClick={() => onUpdateQty(index, -1)}
                             aria-label="Kurangi"
-                            className="w-10 h-10 rounded-[12px] border border-[#E2E2E2] bg-white active:scale-95 text-[#7C7C7C] flex items-center justify-center transition"
+                            className="w-8 h-8 rounded-[10px] border border-[#E2E2E2] bg-white active:scale-95 text-[#7C7C7C] flex items-center justify-center transition"
                           >
-                            <Minus className="w-4 h-4" strokeWidth={2.5} />
+                            <Minus className="w-3.5 h-3.5" strokeWidth={2.5} />
                           </button>
-                          <span className="font-bold text-[15px] text-[#181725] min-w-[40px] text-center tabular-nums">
+                          <span className="font-bold text-[13px] sm:text-[14px] text-[#181725] min-w-[36px] text-center tabular-nums">
                             {c.qty}
-                            {c.satuan === 'kg' ? ' kg' : ''}
+                            {c.satuan === 'kg' ? 'kg' : ''}
                           </span>
                           <button
                             type="button"
                             onClick={() => onUpdateQty(index, 1)}
                             aria-label="Tambah"
-                            className="w-10 h-10 rounded-[12px] border border-[#E2E2E2] bg-white active:scale-95 text-[#53B175] flex items-center justify-center transition"
+                            className="w-8 h-8 rounded-[10px] border border-[#E2E2E2] bg-white active:scale-95 text-[#53B175] flex items-center justify-center transition"
                           >
-                            <Plus className="w-4 h-4" strokeWidth={2.5} />
+                            <Plus className="w-3.5 h-3.5" strokeWidth={2.5} />
                           </button>
                         </div>
-                        <span className="font-extrabold text-[#181725] text-[15px] sm:text-[16px] tabular-nums whitespace-nowrap">
-                          {formatRupiah(Math.round(c.harga * c.qty))}
-                        </span>
+                        <div className="text-right min-w-0">
+                          <div className="font-extrabold text-[#181725] text-[14px] sm:text-[15px] tabular-nums whitespace-nowrap">
+                            {formatRupiah(Math.round(c.harga * c.qty))}
+                          </div>
+                          <div className="text-[11px] font-medium text-[#7C7C7C] tabular-nums">
+                            {formatRupiah(c.harga)}/{c.satuan}
+                          </div>
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -259,10 +261,10 @@ export default function CartPage({
           </div>
 
           {/* Kolom Kanan: Pembayaran & Selesaikan Transaksi */}
-          <div className="lg:col-span-5 lg:sticky lg:top-20 bg-white rounded-[22px] border border-[#E2E2E2] shadow-[0_6px_18px_rgba(24,23,37,0.03)] p-4 sm:p-5 space-y-4">
-            <div className="flex items-center justify-between border-b border-[#E2E2E2] pb-3">
+          <div className="lg:col-span-5 lg:sticky lg:top-20 bg-white rounded-[18px] sm:rounded-[22px] border border-[#E2E2E2] shadow-[0_4px_14px_rgba(24,23,37,0.03)] p-3.5 sm:p-5 space-y-3.5">
+            <div className="flex items-center justify-between border-b border-[#E2E2E2] pb-2.5">
               <span className="text-sm font-bold text-[#7C7C7C]">Total Belanja</span>
-              <span className="text-2xl font-extrabold text-[#53B175] tabular-nums">
+              <span className="text-xl sm:text-2xl font-extrabold text-[#53B175] tabular-nums">
                 {formatRupiah(total)}
               </span>
             </div>
@@ -410,12 +412,12 @@ export default function CartPage({
 
       {/* Sticky Checkout Bar khusus Mobile (selalu terlihat di atas BottomNav) */}
       {cart.length > 0 && (
-        <div className="no-print lg:hidden fixed bottom-[70px] inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-[#E2E2E2] px-3.5 py-2.5 shadow-[0_-6px_20px_rgba(24,23,37,0.06)]">
+        <div className="no-print lg:hidden fixed bottom-[66px] inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-[#E2E2E2] px-3.5 py-2.5 shadow-[0_-6px_20px_rgba(24,23,37,0.08)]">
           <button
             type="button"
             disabled={submitting || cart.length === 0}
             onClick={handleCheckout}
-            className="w-full h-[54px] bg-[#53B175] hover:bg-[#489E67] active:scale-[0.98] disabled:opacity-50 text-white font-bold text-[15px] px-4 rounded-[16px] shadow-[0_8px_20px_rgba(83,177,117,0.32)] flex items-center justify-between gap-2 transition"
+            className="w-full h-[50px] bg-[#53B175] hover:bg-[#489E67] active:scale-[0.98] disabled:opacity-50 text-white font-bold text-[15px] px-4 rounded-[15px] shadow-[0_8px_20px_rgba(83,177,117,0.32)] flex items-center justify-between gap-2 transition"
           >
             <span>{submitting ? 'Menyimpan...' : 'Selesaikan Transaksi'}</span>
             <span className="bg-white/20 text-white text-sm font-extrabold px-3 py-1 rounded-[10px] tabular-nums shrink-0">

@@ -213,14 +213,14 @@ export default function ItemsPage({ shop, onBack, showToast, askConfirm }) {
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-3.5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-3">
           {filtered.map((item) => (
             <div
               key={item.id}
-              className="bg-white rounded-[18px] border border-[#E2E2E2] p-2.5 sm:p-3.5 flex flex-col justify-between gap-2.5 shadow-[0_4px_14px_rgba(24,23,37,0.03)]"
+              className="bg-white rounded-[15px] border border-[#E2E2E2] p-2.5 sm:p-3 flex items-center justify-between gap-3 shadow-[0_2px_8px_rgba(24,23,37,0.03)]"
             >
-              <div>
-                <div className="aspect-[4/3] rounded-[13px] bg-[#FCFCFC] overflow-hidden mb-2">
+              <div className="flex items-center gap-3 min-w-0 flex-1">
+                <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-[12px] bg-[#F6F7F6] overflow-hidden border border-[#E2E2E2]/70 shrink-0">
                   <img
                     src={item.gambar || '/placeholder.svg'}
                     alt={item.nama}
@@ -230,36 +230,40 @@ export default function ItemsPage({ shop, onBack, showToast, askConfirm }) {
                     className="w-full h-full object-cover"
                   />
                 </div>
-                <div className="font-bold text-[#181725] text-[14px] sm:text-[15px] leading-snug line-clamp-2">
-                  {item.nama}
-                </div>
-                <div className="text-xs font-medium text-[#7C7C7C] mt-0.5">
-                  per {item.satuan}
+                <div className="min-w-0 flex-1">
+                  <div className="font-bold text-[#181725] text-[14px] sm:text-[15px] leading-snug truncate">
+                    {item.nama}
+                  </div>
+                  <div className="flex items-baseline gap-1 mt-0.5">
+                    <span className="text-[#53B175] font-extrabold text-[14px] sm:text-[15px] tabular-nums">
+                      {formatRupiah(item.harga)}
+                    </span>
+                    <span className="text-xs font-medium text-[#7C7C7C]">
+                      / {item.satuan}
+                    </span>
+                  </div>
                 </div>
               </div>
 
-              <div className="space-y-2 pt-1">
-                <div className="text-[#181725] font-extrabold text-[15px] sm:text-[16px] tabular-nums truncate">
-                  {formatRupiah(item.harga)}
-                </div>
-                <div className="grid grid-cols-2 gap-1.5">
-                  <button
-                    type="button"
-                    onClick={() => startEdit(item)}
-                    className="inline-flex items-center justify-center gap-1 min-h-[40px] rounded-[12px] bg-[#F8A44C]/15 active:scale-95 text-[#B46414] font-bold text-xs transition"
-                  >
-                    <Pencil className="w-3.5 h-3.5" />
-                    Ubah
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleDelete(item)}
-                    className="inline-flex items-center justify-center gap-1 min-h-[40px] rounded-[12px] bg-rose-50 active:scale-95 text-rose-700 font-bold text-xs transition"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                    Hapus
-                  </button>
-                </div>
+              <div className="flex items-center gap-1.5 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => startEdit(item)}
+                  aria-label={`Ubah ${item.nama}`}
+                  className="inline-flex items-center justify-center w-10 h-10 sm:w-auto sm:px-3 sm:gap-1 rounded-[12px] bg-[#F8A44C]/15 active:scale-95 text-[#B46414] font-bold text-xs transition"
+                >
+                  <Pencil className="w-4 h-4" />
+                  <span className="hidden sm:inline">Ubah</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleDelete(item)}
+                  aria-label={`Hapus ${item.nama}`}
+                  className="inline-flex items-center justify-center w-10 h-10 sm:w-auto sm:px-3 sm:gap-1 rounded-[12px] bg-rose-50 active:scale-95 text-rose-700 font-bold text-xs transition"
+                >
+                  <Trash2 className="w-4 h-4" />
+                  <span className="hidden sm:inline">Hapus</span>
+                </button>
               </div>
             </div>
           ))}
@@ -296,11 +300,10 @@ export default function ItemsPage({ shop, onBack, showToast, askConfirm }) {
             <input
               type="text"
               required
-              autoFocus
               value={nama}
               onChange={(e) => setNama(e.target.value)}
               placeholder="Contoh: Beras Ramos 5kg"
-              className="w-full px-4 py-3 text-base font-medium text-[#181725] bg-[#F2F3F2] rounded-[15px] border border-transparent focus:border-[#53B175] focus:bg-white focus:outline-none transition"
+              className="w-full px-3.5 py-2.5 text-base font-medium text-[#181725] bg-[#F2F3F2] rounded-[14px] border border-transparent focus:border-[#53B175] focus:bg-white focus:outline-none transition"
             />
           </div>
 
