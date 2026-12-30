@@ -1,35 +1,68 @@
+import { getDeviceInfo } from './device';
+import {
+  getSavedLicense,
+  saveLicense,
+  getActiveUserId,
+  setActiveUserId,
+  hasAnyLocalUser,
+  localRegister,
+  localLogin,
+  localMe,
+  localVerifyPin,
+  localUpdateProfile,
+  localChangePin,
+  localResetPinOffline,
+  localGetShops,
+  localCreateShop,
+  localUpdateShop,
+  localDeleteShop,
+  localGetItems,
+  localCreateItem,
+  localUpdateItem,
+  localDeleteItem,
+  localGetOrders,
+  localCreateOrder,
+  localGetQris,
+  localSaveQris,
+  localDeleteQris,
+  localExportBackup,
+  localRestoreBackup,
+} from './localDb';
+
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000/api';
 
-const TOKEN_KEY = 'mykasir_token';
-
 export function getToken() {
-  return localStorage.getItem(TOKEN_KEY);
+  const uid = getActiveUserId();
+  return uid ? `local:${uid}` : null;
 }
 
 export function setToken(token) {
-  if (token) {
-    localStorage.setItem(TOKEN_KEY, token);
-  } else {
-    localStorage.removeItem(TOKEN_KEY);
+  if (!token) {
+    setActiveUserId(null);
+    return;
+  }
+  const match = String(token).match(/^local:(\d+)$/);
+  if (match) {
+    setActiveUserId(Number(match[1]));
   }
 }
 
-export async function apiRequest(path, options = {}) {
-  const token = getToken();
-  const headers = {
-    'Content-Type': 'application/json',
-    ...(token ? { Authorization: `Bearer ${token}` } : {}),
-    ...(options.headers || {}),
-  };
+/**
+ * Satu-satunya panggilan jaringan ke backend Vercel:
+ * Verifikasi Kode Lisensi 1x saat aktivasi perangkat.
+ */
+async function activateLicenseOnline(code) {
+  const { deviceId, deviceName } = await getDeviceInfo();
 
   let res;
   try {
-    res = await fetch(`${API_URL}${path}`, {
-      ...options,
-      headers,
+    res = await fetch(`${API_URL}/licenses/activate`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ code, deviceId, deviceName }),
     });
   } catch {
-    throw new Error('Tidak dapat terhubung ke server. Periksa koneksi internet Anda.');
+    throw new Error('Aktivasi pertama membutuhkan koneksi internet. Periksa sinyal Anda lalu coba lagi.');
   }
 
   let data = null;
@@ -40,48 +73,50 @@ export async function apiRequest(path, options = {}) {
   }
 
   if (!res.ok) {
-    const err = new Error(data?.error || 'Terjadi kesalahan saat memproses permintaan.');
-    err.status = res.status;
-    throw err;
+    throw new Error(data?.error || 'Gagal mengaktifkan kode lisensi.');
   }
 
-  return data;
+  await saveLicense(data.license);
+  return data.license;
 }
 
 export const api = {
-  // Auth
-  register: (payload) => apiRequest('/auth/register', { method: 'POST', body: JSON.stringify(payload) }),
-  login: (payload) => apiRequest('/auth/login', { method: 'POST', body: JSON.stringify(payload) }),
-  me: () => apiRequest('/auth/me'),
-  verifyPin: (pin) => apiRequest('/auth/verify-pin', { method: 'POST', body: JSON.stringify({ pin }) }),
-  googleAuth: (credential) =>
-    apiRequest('/auth/google', { method: 'POST', body: JSON.stringify({ credential }) }),
-  resetPin: (credential, pin) =>
-    apiRequest('/auth/reset-pin', { method: 'POST', body: JSON.stringify({ credential, pin }) }),
-  updateProfile: (payload) => apiRequest('/auth/me', { method: 'PATCH', body: JSON.stringify(payload) }),
-  changePin: (payload) => apiRequest('/auth/me/pin', { method: 'POST', body: JSON.stringify(payload) }),
-  linkGoogle: (credential) =>
-    apiRequest('/auth/me/google', { method: 'POST', body: JSON.stringify({ credential }) }),
-  getBackup: () => apiRequest('/auth/me/backup'),
+  // Lisensi (Aktivasi 1x online, selanjutnya 100% offline)
+  getLicense: () => getSavedLicense(),
+  activateLicense: (code) => activateLicenseOnline(code),
 
-  // Shops
-  getShops: () => apiRequest('/shops'),
-  createShop: (name) => apiRequest('/shops', { method: 'POST', body: JSON.stringify({ name }) }),
-  updateShop: (id, name) => apiRequest(`/shops/${id}`, { method: 'PUT', body: JSON.stringify({ name }) }),
-  deleteShop: (id) => apiRequest(`/shops/${id}`, { method: 'DELETE' }),
+  // Auth & Profil (100% Offline di perangkat)
+  hasAnyUser: () => hasAnyLocalUser(),
+  register: (payload) => localRegister(payload),
+  login: (payload) => localLogin(payload),
+  me: () => localMe(),
+  verifyPin: (pin) => localVerifyPin(pin),
+  updateProfile: (payload) => localUpdateProfile(payload),
+  changePin: (payload) => localChangePin(payload),
+  resetPinOffline: (payload) => localResetPinOffline(payload),
 
-  // Items
-  getItems: (shopId) => apiRequest(`/items/${shopId}`),
-  createItem: (payload) => apiRequest('/items', { method: 'POST', body: JSON.stringify(payload) }),
-  updateItem: (id, payload) => apiRequest(`/items/${id}`, { method: 'PUT', body: JSON.stringify(payload) }),
-  deleteItem: (id) => apiRequest(`/items/${id}`, { method: 'DELETE' }),
+  // Backup & Restore (100% Offline + Google Drive saat online)
+  getBackup: () => localExportBackup(),
+  restoreBackup: (backupData) => localRestoreBackup(backupData),
 
-  // Orders
-  getOrders: (shopId) => apiRequest(`/orders/${shopId}`),
-  createOrder: (payload) => apiRequest('/orders', { method: 'POST', body: JSON.stringify(payload) }),
+  // Shops (100% Offline)
+  getShops: () => localGetShops(),
+  createShop: (name) => localCreateShop(name),
+  updateShop: (id, name) => localUpdateShop(id, name),
+  deleteShop: (id) => localDeleteShop(id),
 
-  // QRIS
-  getQris: (shopId) => apiRequest(`/qris/${shopId}`),
-  saveQris: (shopId, url) => apiRequest('/qris', { method: 'POST', body: JSON.stringify({ shopId, url }) }),
-  deleteQris: (shopId) => apiRequest(`/qris/${shopId}`, { method: 'DELETE' }),
+  // Items (100% Offline)
+  getItems: (shopId) => localGetItems(shopId),
+  createItem: (payload) => localCreateItem(payload),
+  updateItem: (id, payload) => localUpdateItem(id, payload),
+  deleteItem: (id) => localDeleteItem(id),
+
+  // Orders (100% Offline)
+  getOrders: (shopId) => localGetOrders(shopId),
+  createOrder: (payload) => localCreateOrder(payload),
+
+  // QRIS (100% Offline)
+  getQris: (shopId) => localGetQris(shopId),
+  saveQris: (shopId, url) => localSaveQris(shopId, url),
+  deleteQris: (shopId) => localDeleteQris(shopId),
 };

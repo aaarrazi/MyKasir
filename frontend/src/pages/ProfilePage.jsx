@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import {
   User,
   Phone,
@@ -7,16 +7,21 @@ import {
   KeyRound,
   ShieldCheck,
   CloudUpload,
+  CloudDownload,
   Download,
+  Upload,
   LogOut,
-  Sparkles,
-  CheckCircle2,
   Loader2,
 } from 'lucide-react';
 import BackBar from '../components/BackBar';
-import GoogleButton from '../components/GoogleButton';
 import { api } from '../lib/api';
-import { googleEnabled, requestDriveToken, uploadBackupToDrive } from '../lib/google';
+import {
+  googleEnabled,
+  requestDriveToken,
+  uploadBackupToDrive,
+  listBackupsFromDrive,
+  downloadBackupFromDrive,
+} from '../lib/google';
 import { formatTanggal } from '../lib/format';
 import { hapticSuccess, hapticTap } from '../lib/haptics';
 
@@ -70,7 +75,16 @@ function downloadJson(data, fileName) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-export default function ProfilePage({ user, onUserUpdate, onBack, onLogout, showToast }) {
+export default function ProfilePage({
+  user,
+  license,
+  onUserUpdate,
+  onDataRestored,
+  onBack,
+  onLogout,
+  showToast,
+  askConfirm,
+}) {
   const [name, setName] = useState(user.name || '');
   const [phone, setPhone] = useState(user.phone || '');
   const [email, setEmail] = useState(user.email || '');
@@ -82,10 +96,7 @@ export default function ProfilePage({ user, onUserUpdate, onBack, onLogout, show
 
   const [backupBusy, setBackupBusy] = useState('');
   const [lastBackup, setLastBackup] = useState(() => localStorage.getItem(LAST_BACKUP_KEY));
-
-  const daysLeft = user.subscription?.validUntil
-    ? Math.max(0, Math.ceil((new Date(user.subscription.validUntil) - Date.now()) / 86400000))
-    : null;
+  const restoreInputRef = useRef(null);
 
   const profileDirty =
     name.trim() !== (user.name || '') ||
@@ -129,18 +140,6 @@ export default function ProfilePage({ user, onUserUpdate, onBack, onLogout, show
     }
   }
 
-  async function handleLinkGoogle(credential) {
-    try {
-      const data = await api.linkGoogle(credential);
-      onUserUpdate(data.user);
-      setEmail(data.user.email || '');
-      hapticSuccess();
-      showToast('Akun Google berhasil dihubungkan!');
-    } catch (err) {
-      showToast(err.message, 'error');
-    }
-  }
-
   function backupFileName() {
     const stamp = new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-');
     return `mykasir-backup-${stamp}.json`;
@@ -155,7 +154,11 @@ export default function ProfilePage({ user, onUserUpdate, onBack, onLogout, show
 
   async function handleDriveBackup() {
     hapticTap();
-    setBackupBusy('drive');
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      showToast('Backup Google Drive membutuhkan koneksi internet.', 'error');
+      return;
+    }
+    setBackupBusy('drive-up');
     try {
       const token = await requestDriveToken();
       const data = await api.getBackup();
@@ -176,10 +179,89 @@ export default function ProfilePage({ user, onUserUpdate, onBack, onLogout, show
       const data = await api.getBackup();
       downloadJson(data, backupFileName());
       markBackupDone();
-      showToast('File backup berhasil diunduh.');
+      showToast('File backup (.json) berhasil diunduh.');
     } catch (err) {
       showToast(err.message, 'error');
     } finally {
+      setBackupBusy('');
+    }
+  }
+
+  function confirmAndRestore(parsedData, sourceLabel) {
+    const shopCount = Array.isArray(parsedData?.shops) ? parsedData.shops.length : 0;
+    const exportedLabel = parsedData?.exportedAt ? formatTanggal(parsedData.exportedAt) : 'tidak diketahui';
+
+    const runRestore = async () => {
+      setBackupBusy('restore');
+      try {
+        const res = await api.restoreBackup(parsedData);
+        if (res.user) {
+          onUserUpdate(res.user);
+          setName(res.user.name || '');
+          setEmail(res.user.email || '');
+        }
+        hapticSuccess();
+        showToast(
+          `Data dipulihkan: ${res.shopCount} toko, ${res.itemCount} barang, ${res.orderCount} transaksi!`
+        );
+        onDataRestored?.();
+      } catch (err) {
+        showToast(err.message, 'error');
+      } finally {
+        setBackupBusy('');
+      }
+    };
+
+    if (askConfirm) {
+      askConfirm({
+        title: 'Pulihkan Data Backup?',
+        message: `Data lokal saat ini akan diganti dengan backup dari ${sourceLabel} (${shopCount} toko, dibuat ${exportedLabel}). Lanjutkan?`,
+        confirmLabel: 'Ya, Pulihkan',
+        danger: true,
+        onConfirm: runRestore,
+      });
+    } else {
+      runRestore();
+    }
+  }
+
+  async function handleFileRestoreChange(e) {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    try {
+      const text = await file.text();
+      const parsed = JSON.parse(text);
+      if (parsed?.app !== 'MyKasir' || !Array.isArray(parsed?.shops)) {
+        showToast('File bukan backup MyKasir yang valid.', 'error');
+        return;
+      }
+      confirmAndRestore(parsed, file.name);
+    } catch {
+      showToast('Gagal membaca file backup. Pastikan format .json valid.', 'error');
+    }
+  }
+
+  async function handleDriveRestore() {
+    hapticTap();
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      showToast('Pulihkan dari Google Drive membutuhkan koneksi internet.', 'error');
+      return;
+    }
+    setBackupBusy('drive-down');
+    try {
+      const token = await requestDriveToken();
+      const files = await listBackupsFromDrive(token);
+      if (!files.length) {
+        showToast('Belum ada file backup di folder "MyKasir Backup" Google Drive.', 'info');
+        return;
+      }
+      const latest = files[0];
+      const data = await downloadBackupFromDrive(token, latest.id);
+      setBackupBusy('');
+      confirmAndRestore(data, `Google Drive (${latest.name})`);
+    } catch (err) {
+      showToast(err.message, 'error');
       setBackupBusy('');
     }
   }
@@ -188,7 +270,7 @@ export default function ProfilePage({ user, onUserUpdate, onBack, onLogout, show
     <div className="pb-24 space-y-3.5">
       <BackBar title="Profil Saya" onBack={onBack} />
 
-      {/* Kartu identitas */}
+      {/* Kartu identitas & status Lisensi Pro */}
       <div className="bg-gradient-to-br from-[#53B175]/15 to-[#F8A44C]/10 border border-[#53B175]/35 rounded-[18px] p-4 flex items-center gap-3.5">
         <div className="w-14 h-14 rounded-full bg-[#53B175] text-white text-lg font-extrabold flex items-center justify-center shrink-0 shadow-[0_6px_14px_rgba(83,177,117,0.3)]">
           {initials(user.name)}
@@ -196,14 +278,12 @@ export default function ProfilePage({ user, onUserUpdate, onBack, onLogout, show
         <div className="min-w-0 flex-1">
           <div className="text-[17px] font-extrabold text-[#181725] truncate">{user.name}</div>
           <div className="text-xs font-medium text-[#7C7C7C] truncate">
-            {user.email || user.phone || '-'}
+            {user.phone || user.email || '-'}
           </div>
-          {daysLeft !== null && (
-            <span className="inline-flex items-center gap-1 mt-1.5 bg-white/80 text-[#2E7D4B] border border-[#53B175]/30 text-[11px] font-bold px-2.5 py-0.5 rounded-full">
-              <Sparkles className="w-3 h-3" />
-              {user.subscription.plan === 'TRIAL' ? 'Masa Trial' : `Paket ${user.subscription.plan}`} • sisa {daysLeft} hari
-            </span>
-          )}
+          <span className="inline-flex items-center gap-1 mt-1.5 bg-white/85 text-[#2E7D4B] border border-[#53B175]/35 text-[11px] font-bold px-2.5 py-0.5 rounded-full">
+            <ShieldCheck className="w-3.5 h-3.5" />
+            Lisensi Pro Aktif{license?.code ? ` • ${license.code}` : ''}
+          </span>
         </div>
       </div>
 
@@ -246,13 +326,11 @@ export default function ProfilePage({ user, onUserUpdate, onBack, onLogout, show
         </form>
       </Section>
 
-      {/* Keamanan */}
-      <Section title="Keamanan Akun" icon={ShieldCheck}>
+      {/* Keamanan PIN */}
+      <Section title="Keamanan PIN" icon={ShieldCheck}>
         <form onSubmit={handleSavePin} className="space-y-3">
           <p className="text-xs font-medium text-[#7C7C7C]">
-            {user.hasPin
-              ? 'PIN dipakai untuk masuk dengan Nomor HP dan membuka Pengaturan QRIS.'
-              : 'Anda belum punya PIN. Buat PIN agar bisa masuk dengan Nomor HP dan membuka Pengaturan QRIS.'}
+            PIN dipakai untuk masuk aplikasi dan membuka menu Pengaturan QRIS (100% offline).
           </p>
           <div className={`grid gap-2.5 ${user.hasPin ? 'grid-cols-2' : 'grid-cols-1'}`}>
             {user.hasPin && (
@@ -289,66 +367,92 @@ export default function ProfilePage({ user, onUserUpdate, onBack, onLogout, show
             {savingPin ? 'Menyimpan...' : user.hasPin ? 'Ganti PIN' : 'Buat PIN'}
           </button>
         </form>
-
-        {googleEnabled && (
-          <div className="mt-4 pt-4 border-t border-[#E2E2E2]">
-            <div className="text-xs font-bold text-[#7C7C7C] mb-2">Akun Google</div>
-            {user.googleLinked ? (
-              <div className="flex items-center gap-2 text-sm font-semibold text-[#2E7D4B] bg-[#53B175]/10 rounded-[12px] px-3 py-2.5">
-                <CheckCircle2 className="w-4 h-4 shrink-0" />
-                <span className="truncate">Terhubung: {user.email}</span>
-              </div>
-            ) : (
-              <>
-                <p className="text-xs text-[#7C7C7C] mb-2.5">
-                  Hubungkan Google agar bisa masuk tanpa PIN dan memulihkan PIN jika lupa.
-                </p>
-                <GoogleButton text="continue_with" onCredential={handleLinkGoogle} />
-              </>
-            )}
-          </div>
-        )}
       </Section>
 
-      {/* Backup */}
-      <Section title="Backup Data" icon={CloudUpload}>
-        <p className="text-xs font-medium text-[#7C7C7C] mb-3">
-          Simpan salinan semua toko, barang, QRIS, dan riwayat penjualan Anda.
+      {/* Backup & Restore */}
+      <Section title="Backup & Pulihkan Data" icon={CloudUpload}>
+        <p className="text-xs font-medium text-[#7C7C7C] mb-3 leading-relaxed">
+          Simpan salinan semua toko, barang, QRIS, dan riwayat penjualan Anda, atau pulihkan data saat pindah ke HP baru.
           {lastBackup && (
             <span className="block mt-1 font-semibold text-[#181725]">
               Backup terakhir: {formatTanggal(lastBackup)}
             </span>
           )}
         </p>
+
         <div className="space-y-2.5">
-          {googleEnabled && (
+          {/* Backup Lokal & Drive */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <button
               type="button"
-              onClick={handleDriveBackup}
+              onClick={handleDownloadBackup}
               disabled={Boolean(backupBusy)}
-              className="w-full h-12 inline-flex items-center justify-center gap-2 bg-[#53B175] hover:bg-[#489E67] active:scale-[0.98] disabled:opacity-50 text-white font-bold text-[15px] rounded-[14px] shadow-[0_6px_16px_rgba(83,177,117,0.28)] transition"
+              className="w-full h-12 inline-flex items-center justify-center gap-2 bg-[#53B175] hover:bg-[#489E67] active:scale-[0.98] disabled:opacity-50 text-white font-bold text-sm rounded-[14px] shadow-[0_6px_16px_rgba(83,177,117,0.25)] transition"
             >
-              {backupBusy === 'drive' ? (
+              {backupBusy === 'download' ? (
                 <Loader2 className="w-4 h-4 animate-spin" />
               ) : (
-                <CloudUpload className="w-4 h-4" />
+                <Download className="w-4 h-4" />
               )}
-              {backupBusy === 'drive' ? 'Mengunggah ke Drive...' : 'Backup ke Google Drive'}
+              Unduh Backup (.json)
             </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                hapticTap();
+                restoreInputRef.current?.click();
+              }}
+              disabled={Boolean(backupBusy)}
+              className="w-full h-12 inline-flex items-center justify-center gap-2 bg-[#F8A44C]/15 hover:bg-[#F8A44C]/25 active:scale-[0.98] disabled:opacity-50 text-[#9A530D] border border-[#F8A44C]/45 font-bold text-sm rounded-[14px] transition"
+            >
+              {backupBusy === 'restore' ? (
+                <Loader2 className="w-4 h-4 animate-spin" />
+              ) : (
+                <Upload className="w-4 h-4" />
+              )}
+              Pulihkan dari File (.json)
+            </button>
+            <input
+              ref={restoreInputRef}
+              type="file"
+              accept=".json,application/json"
+              onChange={handleFileRestoreChange}
+              className="hidden"
+            />
+          </div>
+
+          {googleEnabled && (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2 border-t border-[#E2E2E2]">
+              <button
+                type="button"
+                onClick={handleDriveBackup}
+                disabled={Boolean(backupBusy)}
+                className="w-full h-11 inline-flex items-center justify-center gap-2 bg-[#F2F3F2] hover:bg-[#E2E2E2] active:scale-[0.98] disabled:opacity-50 text-[#181725] font-bold text-xs sm:text-sm rounded-[13px] transition"
+              >
+                {backupBusy === 'drive-up' ? (
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                ) : (
+                  <CloudUpload className="w-4 h-4 text-[#53B175]" />
+                )}
+                {backupBusy === 'drive-up' ? 'Mengunggah...' : 'Backup ke Google Drive'}
+              </button>
+
+              <button
+                type="button"
+                onClick={handleDriveRestore}
+                disabled={Boolean(backupBusy)}
+                className="w-full h-11 inline-flex items-center justify-center gap-2 bg-[#F2F3F2] hover:bg-[#E2E2E2] active:scale-[0.98] disabled:opacity-50 text-[#181725] font-bold text-xs sm:text-sm rounded-[13px] transition"
+              >
+                {backupBusy === 'drive-down' ? (
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                ) : (
+                  <CloudDownload className="w-4 h-4 text-[#3A94C8]" />
+                )}
+                {backupBusy === 'drive-down' ? 'Mengunduh...' : 'Pulihkan dari Drive'}
+              </button>
+            </div>
           )}
-          <button
-            type="button"
-            onClick={handleDownloadBackup}
-            disabled={Boolean(backupBusy)}
-            className="w-full h-12 inline-flex items-center justify-center gap-2 bg-[#F2F3F2] hover:bg-[#E2E2E2] active:scale-[0.98] disabled:opacity-50 text-[#181725] font-bold text-[15px] rounded-[14px] transition"
-          >
-            {backupBusy === 'download' ? (
-              <Loader2 className="w-4 h-4 animate-spin" />
-            ) : (
-              <Download className="w-4 h-4" />
-            )}
-            Unduh File Backup (.json)
-          </button>
         </div>
       </Section>
 

@@ -1,11 +1,7 @@
-import { Store, LogOut, RefreshCw, ShoppingCart, Sparkles, User } from 'lucide-react';
+import { Store, LogOut, RefreshCw, ShoppingCart, ShieldCheck, User } from 'lucide-react';
 import { hapticTap } from '../lib/haptics';
 
 export default function Header({ user, activeShop, onSwitchShop, onOpenProfile, onLogout }) {
-  const daysLeft = user?.subscription?.validUntil
-    ? Math.max(0, Math.ceil((new Date(user.subscription.validUntil) - Date.now()) / (1000 * 60 * 60 * 24)))
-    : null;
-
   return (
     <header className="no-print sticky top-0 z-30 header-safe-top pb-2.5 sm:py-3 bg-white/95 backdrop-blur-md border-b sm:border border-[#E2E2E2] sm:rounded-[18px] px-3.5 sm:px-5 sm:mb-5 mb-2.5 shadow-[0_2px_12px_rgba(24,23,37,0.04)]">
       <div className="flex items-center justify-between gap-2">
@@ -41,12 +37,10 @@ export default function Header({ user, activeShop, onSwitchShop, onOpenProfile, 
         {/* Actions (minimal 40-44px tap targets) */}
         {user && (
           <div className="flex items-center gap-2 shrink-0">
-            {daysLeft !== null && (
-              <span className="hidden sm:inline-flex items-center gap-1 bg-[#53B175]/12 text-[#2E7D4B] border border-[#53B175]/30 text-[11px] font-bold px-2.5 py-1 rounded-full">
-                <Sparkles className="w-3 h-3" />
-                {user.subscription.plan === 'TRIAL' ? `Trial ${daysLeft}h` : `${daysLeft}h`}
-              </span>
-            )}
+            <span className="hidden sm:inline-flex items-center gap-1 bg-[#53B175]/12 text-[#2E7D4B] border border-[#53B175]/30 text-[11px] font-bold px-2.5 py-1 rounded-full">
+              <ShieldCheck className="w-3.5 h-3.5" />
+              Pro • Offline
+            </span>
 
             {activeShop && (
               <button

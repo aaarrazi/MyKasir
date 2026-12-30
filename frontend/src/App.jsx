@@ -7,6 +7,7 @@ import BottomNav from './components/BottomNav';
 import ConfirmSheet from './components/ConfirmSheet';
 import Toast from './components/Toast';
 import InstallBanner from './components/InstallBanner';
+import ActivatePage from './pages/ActivatePage';
 import AuthPage from './pages/AuthPage';
 import HomePage from './pages/HomePage';
 import DashboardPage from './pages/DashboardPage';
@@ -19,6 +20,7 @@ import CalcPage from './pages/CalcPage';
 import ProfilePage from './pages/ProfilePage';
 
 export default function App() {
+  const [license, setLicense] = useState(null);
   const [user, setUser] = useState(null);
   const [checkingAuth, setCheckingAuth] = useState(true);
   const [activeShop, setActiveShop] = useState(null);
@@ -45,16 +47,19 @@ export default function App() {
   useEffect(() => {
     let mounted = true;
     async function checkSession() {
-      const token = getToken();
-      if (!token) {
-        if (mounted) setCheckingAuth(false);
-        return;
-      }
       try {
-        const data = await api.me();
-        if (mounted) setUser(data.user);
-      } catch {
-        setToken(null);
+        const savedLicense = await api.getLicense();
+        if (mounted) setLicense(savedLicense);
+        if (!savedLicense) return;
+
+        const token = getToken();
+        if (!token) return;
+        try {
+          const data = await api.me();
+          if (mounted) setUser(data.user);
+        } catch {
+          setToken(null);
+        }
       } finally {
         if (mounted) setCheckingAuth(false);
       }
@@ -173,8 +178,16 @@ export default function App() {
       <Toast toast={toast} />
       <ConfirmSheet config={confirmConfig} onCancel={() => setConfirmConfig(null)} />
 
-      {!user ? (
+      {!license ? (
+        <ActivatePage
+          onActivated={(lic) => {
+            setLicense(lic);
+            showToast('Lisensi Pro aktif! Silakan buat atau masuk akun Anda.');
+          }}
+        />
+      ) : !user ? (
         <AuthPage
+          licenseCode={license.code}
           onAuthSuccess={(u, meta) => {
             setUser(u);
             setPage('home');
@@ -197,10 +210,17 @@ export default function App() {
             {page === 'profile' && (
               <ProfilePage
                 user={user}
+                license={license}
                 onUserUpdate={(updated) => setUser(updated)}
+                onDataRestored={() => {
+                  setActiveShop(null);
+                  setCart([]);
+                  handleNavigate('home');
+                }}
                 onBack={() => handleNavigate(activeShop ? 'dashboard' : 'home')}
                 onLogout={handleLogout}
                 showToast={showToast}
+                askConfirm={askConfirm}
               />
             )}
 

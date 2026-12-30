@@ -114,3 +114,23 @@ model Qris {
 
   @@map("qris")
 }
+
+enum LicenseStatus {
+  UNUSED
+  ACTIVATED
+  REVOKED
+}
+
+model License {
+  id          Int           @id @default(autoincrement())
+  code        String        @unique @db.VarChar(32)
+  status      LicenseStatus @default(UNUSED)
+  deviceId    String?       @db.VarChar(128)
+  deviceName  String?       @db.VarChar(150)
+  buyerNote   String?       @db.VarChar(200)
+  activatedAt DateTime?
+  createdAt   DateTime      @default(now())
+
+  @@index([status])
+  @@map("licenses")
+}

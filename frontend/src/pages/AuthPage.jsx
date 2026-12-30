@@ -1,8 +1,6 @@
-import { useState } from 'react';
-import { ShoppingCart, Eye, EyeOff, KeyRound, ArrowLeft } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { ShoppingCart, Eye, EyeOff, KeyRound, ArrowLeft, ShieldCheck } from 'lucide-react';
 import { api, setToken } from '../lib/api';
-import { googleEnabled } from '../lib/google';
-import GoogleButton from '../components/GoogleButton';
 
 const inputClass =
   'w-full h-12 px-3.5 text-base font-semibold text-[#181725] bg-[#F2F3F2] rounded-[14px] border border-transparent focus:border-[#53B175] focus:bg-white focus:outline-none placeholder:text-[#7C7C7C]/60 transition';
@@ -37,25 +35,29 @@ function PinInput({ label, value, onChange, hint }) {
   );
 }
 
-function Divider() {
-  return (
-    <div className="flex items-center gap-3 my-5">
-      <div className="h-px flex-1 bg-[#E2E2E2]" />
-      <span className="text-xs font-semibold text-[#7C7C7C]">atau</span>
-      <div className="h-px flex-1 bg-[#E2E2E2]" />
-    </div>
-  );
-}
-
 export default function AuthPage({ onAuthSuccess }) {
   const [mode, setMode] = useState('login'); // 'login' | 'register' | 'forgot'
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
+  const [email, setEmail] = useState('');
   const [pin, setPin] = useState('');
+  const [licenseInput, setLicenseInput] = useState('');
   const [newPin, setNewPin] = useState('');
   const [confirmPin, setConfirmPin] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+
+  useEffect(() => {
+    let mounted = true;
+    api.hasAnyUser().then((hasUser) => {
+      if (mounted && !hasUser) {
+        setMode('register');
+      }
+    });
+    return () => {
+      mounted = false;
+    };
+  }, []);
 
   function switchMode(next) {
     setMode(next);
@@ -87,29 +89,30 @@ export default function AuthPage({ onAuthSuccess }) {
     }
     finishAuth(() =>
       mode === 'register'
-        ? api.register({ name: name.trim(), phone: phone.trim(), pin })
+        ? api.register({ name: name.trim(), phone: phone.trim(), email: email.trim(), pin })
         : api.login({ phone: phone.trim(), pin })
     );
   }
 
-  function handleGoogle(credential) {
-    finishAuth(() => api.googleAuth(credential));
-  }
-
-  function handleResetWithGoogle(credential) {
+  function handleResetOffline(e) {
+    e.preventDefault();
     if (!/^\d{6}$/.test(newPin) || newPin !== confirmPin) {
-      setError('Isi PIN baru 6 angka dan pastikan konfirmasinya sama.');
+      setError('PIN baru harus 6 angka dan konfirmasinya harus sama.');
       return;
     }
-    finishAuth(() => api.resetPin(credential, newPin));
+    finishAuth(() =>
+      api.resetPinOffline({
+        phone: phone.trim(),
+        licenseCode: licenseInput.trim(),
+        newPin,
+      })
+    );
   }
-
-  const resetPinReady = /^\d{6}$/.test(newPin) && newPin === confirmPin;
 
   return (
     <div className="nectar-auth-bg min-h-dvh sm:min-h-[88dvh] sm:rounded-[28px] flex flex-col items-center justify-center px-4 py-6 sm:px-5 sm:py-8 header-safe-top sheet-safe-bottom">
       <div className="w-full max-w-md bg-white/95 sm:bg-white/90 backdrop-blur-md rounded-[24px] sm:rounded-[28px] border border-[#E2E2E2] shadow-[0_14px_36px_rgba(24,23,37,0.06)] p-5 sm:p-8">
-        <div className="flex justify-center mb-5">
+        <div className="flex justify-center mb-4">
           <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-[18px] sm:rounded-[20px] bg-[#53B175] text-white flex items-center justify-center shadow-[0_10px_24px_rgba(83,177,117,0.32)]">
             {mode === 'forgot' ? (
               <KeyRound className="w-7 h-7 sm:w-8 sm:h-8" strokeWidth={2.4} />
@@ -119,16 +122,23 @@ export default function AuthPage({ onAuthSuccess }) {
           </div>
         </div>
 
-        <div className="mb-6">
-          <h1 className="text-[23px] sm:text-[26px] font-extrabold text-[#181725] leading-tight">
+        <div className="flex justify-center mb-4">
+          <span className="inline-flex items-center gap-1 bg-[#53B175]/12 text-[#2E7D4B] border border-[#53B175]/30 text-[11px] font-bold px-3 py-1 rounded-full">
+            <ShieldCheck className="w-3.5 h-3.5" />
+            Lisensi Pro Aktif • 100% Offline
+          </span>
+        </div>
+
+        <div className="mb-5">
+          <h1 className="text-[22px] sm:text-[26px] font-extrabold text-[#181725] leading-tight">
             {mode === 'login' && 'Masuk ke MyKasir'}
-            {mode === 'register' && 'Daftar Akun Baru'}
-            {mode === 'forgot' && 'Lupa PIN'}
+            {mode === 'register' && 'Buat Akun MyKasir'}
+            {mode === 'forgot' && 'Reset PIN (Offline)'}
           </h1>
-          <p className="text-[14px] sm:text-[15px] font-medium text-[#7C7C7C] mt-1">
+          <p className="text-[13.5px] sm:text-[15px] font-medium text-[#7C7C7C] mt-1">
             {mode === 'login' && 'Masukkan Nomor HP dan PIN 6 angka Anda'}
-            {mode === 'register' && 'Gratis coba 14 hari untuk kelola kasir UMKM Anda'}
-            {mode === 'forgot' && 'Buat PIN baru, lalu verifikasi kepemilikan akun dengan Google'}
+            {mode === 'register' && 'Data tersimpan aman di HP Anda tanpa perlu kuota internet'}
+            {mode === 'forgot' && 'Masukkan Nomor HP terdaftar & Kode Lisensi Anda untuk membuat PIN baru'}
           </p>
         </div>
 
@@ -139,30 +149,50 @@ export default function AuthPage({ onAuthSuccess }) {
         )}
 
         {mode === 'forgot' ? (
-          <div className="space-y-5">
-            {googleEnabled ? (
-              <>
-                <PinInput label="PIN Baru (6 Angka)" value={newPin} onChange={setNewPin} />
-                <PinInput label="Ulangi PIN Baru" value={confirmPin} onChange={setConfirmPin} />
-                {confirmPin.length === 6 && newPin !== confirmPin && (
-                  <p className="text-xs font-semibold text-rose-600 -mt-3">PIN konfirmasi belum sama.</p>
-                )}
+          <form onSubmit={handleResetOffline} className="space-y-4">
+            <div>
+              <label className="block text-sm font-semibold text-[#7C7C7C] mb-1">
+                Nomor HP Terdaftar
+              </label>
+              <input
+                type="tel"
+                inputMode="numeric"
+                required
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                placeholder="081234567890"
+                className={inputClass}
+              />
+            </div>
 
-                <div className={resetPinReady ? '' : 'opacity-40 pointer-events-none'}>
-                  <GoogleButton text="continue_with" onCredential={handleResetWithGoogle} />
-                </div>
-                <p className="text-xs text-[#7C7C7C] text-center">
-                  Hanya bisa untuk akun yang sudah terhubung dengan Google (email yang sama).
-                </p>
-                {loading && (
-                  <p className="text-sm font-semibold text-[#53B175] text-center">Memproses...</p>
-                )}
-              </>
-            ) : (
-              <p className="text-sm font-medium text-[#7C7C7C] bg-[#F2F3F2] rounded-[14px] p-4">
-                Reset PIN lewat Google belum diaktifkan. Silakan hubungi admin MyKasir untuk mengatur ulang PIN Anda.
-              </p>
+            <div>
+              <label className="block text-sm font-semibold text-[#7C7C7C] mb-1">
+                Kode Lisensi Pro
+              </label>
+              <input
+                type="text"
+                required
+                autoCapitalize="characters"
+                value={licenseInput}
+                onChange={(e) => setLicenseInput(e.target.value.toUpperCase())}
+                placeholder="MK-XXXX-XXXX"
+                className={`${inputClass} font-mono tracking-wider`}
+              />
+            </div>
+
+            <PinInput label="PIN Baru (6 Angka)" value={newPin} onChange={setNewPin} />
+            <PinInput label="Ulangi PIN Baru" value={confirmPin} onChange={setConfirmPin} />
+            {confirmPin.length === 6 && newPin !== confirmPin && (
+              <p className="text-xs font-semibold text-rose-600 -mt-2">PIN konfirmasi belum sama.</p>
             )}
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full h-[54px] bg-[#53B175] hover:bg-[#489E67] active:scale-[0.98] disabled:opacity-60 text-white font-bold text-[16px] rounded-[16px] shadow-[0_8px_20px_rgba(83,177,117,0.3)] transition"
+            >
+              {loading ? 'Menyimpan...' : 'Simpan PIN Baru & Masuk'}
+            </button>
 
             <button
               type="button"
@@ -172,10 +202,10 @@ export default function AuthPage({ onAuthSuccess }) {
               <ArrowLeft className="w-4 h-4" />
               Kembali ke halaman Masuk
             </button>
-          </div>
+          </form>
         ) : (
           <>
-            <form onSubmit={handleSubmit} className="space-y-5">
+            <form onSubmit={handleSubmit} className="space-y-4">
               {mode === 'register' && (
                 <div>
                   <label className="block text-sm font-semibold text-[#7C7C7C] mb-1">
@@ -186,7 +216,7 @@ export default function AuthPage({ onAuthSuccess }) {
                     required
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    placeholder="Contoh: Ibu Siti"
+                    placeholder="Contoh: Warung Ibu Siti"
                     className={inputClass}
                   />
                 </div>
@@ -207,6 +237,21 @@ export default function AuthPage({ onAuthSuccess }) {
                 />
               </div>
 
+              {mode === 'register' && (
+                <div>
+                  <label className="block text-sm font-semibold text-[#7C7C7C] mb-1">
+                    Email <span className="font-normal text-[#7C7C7C]/70">(opsional)</span>
+                  </label>
+                  <input
+                    type="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="nama@email.com"
+                    className={inputClass}
+                  />
+                </div>
+              )}
+
               <div>
                 <PinInput
                   label="PIN Keamanan (6 Angka)"
@@ -215,7 +260,7 @@ export default function AuthPage({ onAuthSuccess }) {
                   hint={mode === 'register' ? 'PIN ini juga dipakai untuk membuka menu Pengaturan QRIS.' : null}
                 />
                 {mode === 'login' && (
-                  <div className="flex justify-end mt-1.5">
+                  <div className="flex justify-end mt-1">
                     <button
                       type="button"
                       onClick={() => switchMode('forgot')}
@@ -230,25 +275,14 @@ export default function AuthPage({ onAuthSuccess }) {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full h-[54px] sm:h-[60px] bg-[#53B175] hover:bg-[#489E67] active:scale-[0.98] disabled:opacity-60 text-[#FFF9FF] font-bold text-[16px] sm:text-[18px] rounded-[16px] sm:rounded-[19px] shadow-[0_8px_20px_rgba(83,177,117,0.3)] transition"
+                className="w-full h-[54px] sm:h-[58px] bg-[#53B175] hover:bg-[#489E67] active:scale-[0.98] disabled:opacity-60 text-[#FFF9FF] font-bold text-[16px] sm:text-[17px] rounded-[16px] sm:rounded-[18px] shadow-[0_8px_20px_rgba(83,177,117,0.3)] transition"
               >
                 {loading ? 'Memproses...' : mode === 'register' ? 'Daftar & Mulai Jualan' : 'Masuk'}
               </button>
             </form>
 
-            {googleEnabled && (
-              <>
-                <Divider />
-                <GoogleButton
-                  key={mode}
-                  text={mode === 'register' ? 'signup_with' : 'signin_with'}
-                  onCredential={handleGoogle}
-                />
-              </>
-            )}
-
-            <div className="mt-6 text-center text-[14px] font-semibold text-[#181725]">
-              {mode === 'login' ? 'Belum punya akun? ' : 'Sudah punya akun? '}
+            <div className="mt-5 text-center text-[14px] font-semibold text-[#181725]">
+              {mode === 'login' ? 'Belum punya akun di HP ini? ' : 'Sudah punya akun? '}
               <button
                 type="button"
                 onClick={() => switchMode(mode === 'login' ? 'register' : 'login')}

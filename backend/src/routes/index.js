@@ -4,6 +4,7 @@ const shopRoutes = require('./shopRoutes');
 const itemRoutes = require('./itemRoutes');
 const orderRoutes = require('./orderRoutes');
 const qrisRoutes = require('./qrisRoutes');
+const licenseRoutes = require('./licenseRoutes');
 const prisma = require('../config/prisma');
 
 const router = express.Router();
@@ -29,5 +30,6 @@ router.use('/shops', shopRoutes);
 router.use('/items', itemRoutes);
 router.use('/orders', orderRoutes);
 router.use('/qris', qrisRoutes);
+router.use('/licenses', licenseRoutes);
 
 module.exports = router;

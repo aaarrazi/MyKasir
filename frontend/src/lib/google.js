@@ -117,3 +117,24 @@ export async function uploadBackupToDrive(token, fileName, data) {
     }
   );
 }
+
+/** Ambil daftar file backup terbaru dari folder "MyKasir Backup" di Google Drive. */
+export async function listBackupsFromDrive(token) {
+  const folderId = await ensureBackupFolder(token);
+  const q = encodeURIComponent(
+    `'${folderId}' in parents and mimeType='application/json' and trashed=false`
+  );
+  const res = await driveFetch(
+    token,
+    `https://www.googleapis.com/drive/v3/files?q=${q}&orderBy=modifiedTime desc&pageSize=10&fields=files(id,name,modifiedTime,size)`
+  );
+  return res.files || [];
+}
+
+/** Unduh isi JSON file backup dari Google Drive. */
+export async function downloadBackupFromDrive(token, fileId) {
+  return driveFetch(
+    token,
+    `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}?alt=media`
+  );
+}
